@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V. Indukció és mágneses energia – Érettségi Felkészítő és Labor</title>
+  <style>
+    :root {
+      --bg-main: #0b1020;
+      --bg-side: #0f1629;
+      --bg-card: #131a2e;
+      --bg-sub: #1a233d;
+      --border: #24304d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --green: #10b981;
+      --green-hover: #34d399;
+      --cyan: #38bdf8;
+      --rose: #f43f5e;
+      --amber: #f59e0b;
+      --hero-bg: linear-gradient(135deg, #1b1f4b 0%, #11182d 55%, #0e1726 100%);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    html.light {
+      --bg-main: #f4f7fb;
+      --bg-side: #ffffff;
+      --bg-card: #ffffff;
+      --bg-sub: #f1f5f9;
+      --border: #d5dfee;
+      --text: #0f172a;
+      --muted: #475569;
+      --hero-bg: linear-gradient(135deg, #312e81 0%, #1e293b 60%, #0f172a 100%);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+    html.large-font { font-size: 18.5px; }
+    body {
+      background: var(--bg-main);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Indexek és törtek */
+    sub, sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; }
+    sup { top: -0.45em; }
+    sub { bottom: -0.22em; }
+    .frac {
+      display: inline-flex; flex-direction: column; align-items: center;
+      vertical-align: middle; margin: 0 0.22em; font-size: 0.92em; line-height: 1.15;
+    }
+    .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 0.28em 0.08em; }
+    .frac .den { padding: 0.08em 0.28em 0; }
+
+    /* Elrendezés */
+    .mobile-header {
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 40;
+      background: var(--bg-side); border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+    }
+    .sidebar-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 45;
+    }
+    .sidebar-overlay.open { display: block; }
+
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 272px; z-index: 50;
+      background: var(--bg-side); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      transform: translateX(-100%); transition: transform 0.22s ease;
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-scroll { flex: 1; overflow-y: auto; padding: 1.25rem; }
+    .sidebar-footer { padding: 1rem 1.25rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.6rem; }
+
+    .main-content {
+      padding: 1rem; max-width: 1120px; margin: 0 auto;
+    }
+
+    @media (min-width: 1024px) {
+      .mobile-header { display: none; }
+      .sidebar { transform: translateX(0); }
+      .main-content { margin-left: 272px; padding: 2rem 2.25rem; }
+      .close-sidebar-btn { display: none !important; }
+    }
+
+    /* Tipográfia és kártyák */
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.25rem 0.75rem; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700;
+      background: rgba(99, 102, 241, 0.16); color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.28);
+    }
+    html.light .badge { color: #4f46e5; background: rgba(99, 102, 241, 0.12); }
+    .badge-green {
+      background: rgba(16, 185, 129, 0.16); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    html.light .badge-green { color: #059669; }
+    .badge-amber {
+      background: rgba(245, 158, 11, 0.16); color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    html.light .badge-amber { color: #b45309; }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 1.15rem; padding: 1.25rem; box-shadow: var(--shadow);
+    }
+    .subcard {
+      background: var(--bg-sub); border: 1px solid var(--border);
+      border-radius: 0.85rem; padding: 0.9rem;
+    }
+    .lab-card {
+      background: var(--bg-card); border: 2px solid rgba(99, 102, 241, 0.4);
+      border-radius: 1.25rem; padding: 1.25rem; box-shadow: var(--shadow);
+    }
+    .lab-card.green-border { border-color: rgba(16, 185, 129, 0.4); }
+    .muted { color: var(--muted); }
+
+    /* Haladáskártya */
+    .progress-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 1rem; padding: 0.9rem; margin: 1rem 0 1.25rem;
+    }
+    .progress-track {
+      width: 100%; height: 8px; border-radius: 999px;
+      background: var(--bg-sub); overflow: hidden; margin: 0.5rem 0;
+    }
+    .progress-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.3s ease;
+    }
+
+    /* Navigáció */
+    .nav-list { display: flex; flex-direction: column; gap: 0.35rem; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 0.5rem; padding: 0.65rem 0.75rem; border-radius: 0.8rem;
+      background: transparent; border: 1px solid transparent;
+      color: var(--text); font: inherit; font-size: 0.875rem; font-weight: 500;
+      cursor: pointer; text-align: left; transition: all 0.18s ease;
+    }
+    .nav-btn:hover { background: rgba(99, 102, 241, 0.1); }
+    .nav-btn.active {
+      background: rgba(99, 102, 241, 0.18); border-color: rgba(99, 102, 241, 0.35);
+      color: #a5b4fc; font-weight: 700;
+    }
+    html.light .nav-btn.active { color: #4338ca; }
+    .nav-left { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+    .nav-num {
+      width: 24px; height: 24px; flex-shrink: 0; border-radius: 0.45rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700; background: var(--bg-sub); color: var(--muted);
+    }
+    .nav-btn.active .nav-num { background: var(--accent); color: #ffffff; }
+    .nav-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-check { color: var(--green); font-weight: 800; display: none; flex-shrink: 0; }
+    .nav-check.done { display: inline; }
+
+    /* Gombok */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      padding: 0.65rem 1.05rem; border-radius: 0.75rem; font: inherit;
+      font-size: 0.875rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg-sub); color: var(--text);
+      transition: all 0.18s ease;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-green { background: var(--green); border-color: var(--green); color: #052e16; font-weight: 700; }
+    .btn-green:hover { background: var(--green-hover); border-color: var(--green-hover); }
+    .btn-rose { background: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.35); color: #fb7185; }
+    .btn-rose:hover { background: rgba(244, 63, 94, 0.22); }
+    html.light .btn-rose { color: #e11d48; }
+    .btn-sm { padding: 0.45rem 0.8rem; font-size: 0.78rem; }
+
+    /* Hero */
+    .hero {
+      background: var(--hero-bg); border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 1.5rem; padding: 1.75rem; color: #ffffff; box-shadow: var(--shadow);
+    }
+    .hero h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 800; line-height: 1.2; margin: 0.85rem 0 0.75rem; }
+    .hero p { color: #cbd5e1; max-width: 720px; font-size: 0.95rem; margin-bottom: 1.35rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+
+    /* Rácsok */
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: 1fr; gap: 0.85rem; }
+    @media (min-width: 768px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1100px) {
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* Érettségi térkép 2x2 témakör kártyák */
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    @media (max-width: 960px) {
+      .topic-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .topic-card {
+      min-width: 0;
+      box-sizing: border-box;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .topic-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .topic-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+    .topic-card-header h3 {
+      flex: 1 1 200px;
+      min-width: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .formula-badge {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.3;
+      flex-shrink: 0;
+      white-space: normal;
+      word-break: break-word;
+      text-align: left;
+      background: rgba(99, 102, 241, 0.16);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.28);
+    }
+    html.light .formula-badge {
+      color: #4f46e5;
+      background: rgba(99, 102, 241, 0.12);
+    }
+    .formula-badge.green {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+    html.light .formula-badge.green {
+      color: #059669;
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 1.25rem; }
+    .hidden { display: none !important; }
+
+    /* Canvas és vezérlők */
+    .canvas-wrap {
+      width: 100%; display: flex; flex-direction: column; align-items: center;
+    }
+    canvas.sim-canvas {
+      width: 100%; max-width: 760px; height: auto; display: block;
+      aspect-ratio: 760 / 360; border-radius: 0.9rem;
+      border: 1px solid var(--border); background: #0c1324;
+      touch-action: none;
+    }
+    .controls-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.85rem; margin-top: 1rem;
+    }
+    .slider-group { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.82rem; }
+    .slider-label { display: flex; justify-content: space-between; font-weight: 600; }
+    .slider-val { color: var(--cyan); font-weight: 700; }
+    html.light .slider-val { color: #0284c7; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .metrics-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 0.65rem; margin-top: 0.85rem;
+    }
+    .metric-box {
+      background: var(--bg-sub); border: 1px solid var(--border);
+      border-radius: 0.75rem; padding: 0.6rem 0.75rem; font-size: 0.78rem;
+    }
+    .metric-box .m-lbl { color: var(--muted); display: block; font-size: 0.72rem; }
+    .metric-box .m-val { font-size: 1rem; font-weight: 800; color: var(--text); }
+
+    /* Táblázatok */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th, td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-weight: 700; color: var(--cyan); }
+    html.light th { color: #0369a1; }
+
+    /* Tanulási cél doboz */
+    .goal-box {
+      border-left: 4px solid var(--accent); background: var(--bg-card);
+      border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      border-radius: 1rem; padding: 1rem 1.25rem;
+    }
+    .goal-box ul { margin-left: 1.2rem; margin-top: 0.4rem; color: var(--muted); font-size: 0.88rem; }
+    .goal-box li { margin-bottom: 0.25rem; }
+
+    /* Képlet kiemelés */
+    .formula-pill {
+      background: var(--bg-sub); border: 1px solid var(--border);
+      border-radius: 0.75rem; padding: 0.75rem; text-align: center;
+      font-weight: 700; font-size: 1rem; margin: 0.65rem 0;
+    }
+
+    /* Kidolgozott feladat */
+    .solution-body {
+      margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--border);
+      font-size: 0.9rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .solution-body strong { color: var(--text); }
+
+    /* Gyakorló fülek */
+    .tab-bar {
+      display: inline-flex; flex-wrap: wrap; gap: 0.4rem;
+      padding: 0.35rem; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 0.95rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem; border-radius: 0.7rem; border: none;
+      background: transparent; color: var(--muted); font: inherit;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.18s;
+    }
+    .tab-btn.active { background: var(--accent); color: #ffffff; }
+    .tab-btn.active-green { background: var(--green); color: #052e16; }
+
+    .opt-btn {
+      width: 100%; text-align: left; padding: 0.85rem 1rem; border-radius: 0.85rem;
+      background: var(--bg-sub); border: 1.5px solid var(--border); color: var(--text);
+      font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: flex-start; gap: 0.5rem; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .opt-btn.correct { background: rgba(16, 185, 129, 0.18); border-color: var(--green); color: #34d399; }
+    .opt-btn.wrong { background: rgba(244, 63, 94, 0.18); border-color: var(--rose); color: #fb7185; }
+    html.light .opt-btn.correct { color: #047857; }
+    html.light .opt-btn.wrong { color: #be123c; }
+
+    .feedback-box {
+      padding: 0.85rem 1rem; border-radius: 0.85rem; font-size: 0.88rem; margin-top: 0.6rem;
+    }
+    .feedback-box.ok { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .feedback-box.err { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.35); }
+
+    /* Modális ablak */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(0, 0, 0, 0.72); align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 1.25rem; max-width: 780px; width: 100%; max-height: 88vh;
+      display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .modal-head {
+      padding: 1.1rem 1.35rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-body { padding: 1.25rem 1.35rem; overflow-y: auto; }
+
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+    }
+    .section-head h2 { font-size: 1.65rem; font-weight: 800; line-height: 1.25; }
+    .module-footer {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem;
+      padding-top: 1rem; border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobil felső sáv -->
+  <header class="mobile-header">
+    <div style="display:flex;align-items:center;gap:0.7rem;">
+      <button id="mobileMenuBtn" type="button" class="btn btn-sm" aria-label="Menü megnyitása">☰</button>
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;color:#818cf8;">12. évfolyam • Fizika</div>
+        <div style="font-weight:800;font-size:0.95rem;">V. Indukció</div>
+      </div>
+    </div>
+    <span id="mobileProgressBadge" class="badge">0%</span>
+  </header>
+
+  <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+  <!-- Bal oldali oldalsáv -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-scroll">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+        <span class="badge">12. évfolyam • Fizika</span>
+        <button id="closeSidebarBtn" type="button" class="btn btn-sm close-sidebar-btn" aria-label="Bezárás">✕</button>
+      </div>
+      <h1 style="font-size:1.35rem;font-weight:800;letter-spacing:-0.02em;">V. Indukció</h1>
+      <p class="muted" style="font-size:0.78rem;margin-top:0.15rem;">Érettségi Felkészítő és Labor</p>
+
+      <div class="progress-box">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;">
+          <span>Összesített haladás</span>
+          <span id="sidebarPercent" style="color:#818cf8;">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="sidebarProgressBar" class="progress-fill"></div>
+        </div>
+        <div id="sidebarBreakdown" class="muted" style="font-size:0.72rem;">1/6 modul • 0/5 labor</div>
+      </div>
+
+      <nav class="nav-list" aria-label="Modul navigáció">
+        <button data-nav="0" class="nav-btn active" type="button">
+          <span class="nav-left"><span class="nav-num">0</span><span class="nav-text">Érettségi térkép</span></span>
+          <span class="nav-check done">✓</span>
+        </button>
+        <button data-nav="1" class="nav-btn" type="button">
+          <span class="nav-left"><span class="nav-num">1</span><span class="nav-text">Indukált feszültség és mező</span></span>
+          <span class="nav-check">✓</span>
+        </button>
+        <button data-nav="2" class="nav-btn" type="button">
+          <span class="nav-left"><span class="nav-num">2</span><span class="nav-text">Mozgási és nyugalmi indukció</span></span>
+          <span class="nav-check">✓</span>
+        </button>
+        <button data-nav="3" class="nav-btn" type="button">
+          <span class="nav-left"><span class="nav-num">3</span><span class="nav-text">Lenz-törvény és örvényáramok</span></span>
+          <span class="nav-check">✓</span>
+        </button>
+        <button data-nav="4" class="nav-btn" type="button">
+          <span class="nav-left"><span class="nav-num">4</span><span class="nav-text">Önindukció és mágneses energia</span></span>
+          <span class="nav-check">✓</span>
+        </button>
+        <button data-nav="5" class="nav-btn" type="button">
+          <span class="nav-left"><span class="nav-num">5</span><span class="nav-text">Érettségi gyakorló</span></span>
+          <span class="nav-check">✓</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <button id="openFormulasBtn" type="button" class="btn btn-primary" style="width:100%;">📘 Képletgyűjtemény</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem;">
+        <button id="themeToggleBtn" type="button" class="btn btn-sm">
+          <span id="themeIcon">☀️</span><span id="themeLabel">Világos mód</span>
+        </button>
+        <button id="fontToggleBtn" type="button" class="btn btn-sm">
+          <span id="fontLabel">Betű: Normál</span>
+        </button>
+      </div>
+      <button id="resetProgressBtn" type="button" class="btn btn-sm btn-rose" style="width:100%;">↺ Haladás nullázása</button>
+    </div>
+  </aside>
+
+  <!-- FŐ TARTALOM -->
+  <main class="main-content">
+
+    <!-- ==================== 0. MODUL: ÉRETTSÉGI TÉRKÉP ==================== -->
+    <section id="mod-0" class="module-section stack">
+      <div class="hero">
+        <span class="badge" style="background:rgba(99,102,241,0.3);color:#e0e7ff;border-color:rgba(165,180,252,0.35);">
+          Fizika érettségi ismétlő • 12. évfolyam
+        </span>
+        <h2>V. Indukció és mágneses energia – Érettségi Felkészítő és Interaktív Labor</h2>
+        <p>
+          Ismételd át rendszerezetten az elektromágneses indukció és a mágneses energia teljes 12. évfolyamos érettségi tananyagát! Interaktív szimulációkkal, „Nő / Csökken / Nem változik” gyorsgyakorlóval, lépésről lépésre kidolgozott feladatokkal és azonnali visszajelzést adó tesztekkel készülhetsz fel magabiztosan.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" onclick="switchModule(1)">1. modul indítása →</button>
+          <button type="button" class="btn btn-green" onclick="goToPracticeTab('drill')">Nő / Csökken / Nem változik</button>
+          <button type="button" class="btn" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2);" onclick="goToPracticeTab('quiz')">Ugrás az érettségi teszthez</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="muted" style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Áttekintett modulok</div>
+          <div style="margin-top:0.4rem;display:flex;align-items:baseline;gap:0.4rem;">
+            <span id="statModules" style="font-size:2rem;font-weight:800;color:#818cf8;">1</span>
+            <span class="muted" style="font-size:0.9rem;">/ 6 szakasz</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="muted" style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Kipróbált szimulációk</div>
+          <div style="margin-top:0.4rem;display:flex;align-items:baseline;gap:0.4rem;">
+            <span id="statLabs" style="font-size:2rem;font-weight:800;color:#818cf8;">0</span>
+            <span class="muted" style="font-size:0.9rem;">/ 5 labor</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="muted" style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Érettségi teszt eredmény</div>
+          <div style="margin-top:0.4rem;display:flex;align-items:baseline;gap:0.4rem;">
+            <span id="statQuiz" style="font-size:2rem;font-weight:800;color:#10b981;">—</span>
+            <span class="muted" style="font-size:0.9rem;">/ 10 pont</span>
+          </div>
+          <div id="statDrill" class="muted" style="font-size:0.78rem;margin-top:0.2rem;">Gyorsgyakorló: — / 10</div>
+        </div>
+      </div>
+
+      <div class="topic-grid">
+        <div class="card topic-card" onclick="switchModule(1)">
+          <div class="topic-card-header">
+            <h3>Indukált feszültség és örvényes mező</h3>
+            <span class="formula-badge">U<sub>i</sub> = N · ΔΦ / Δt</span>
+          </div>
+          <p class="muted" style="font-size:0.88rem;">
+            Faraday indukciós törvénye, az örvényes és forrásmentes indukált elektromos mező tulajdonságai és a betatron elve.
+          </p>
+        </div>
+        <div class="card topic-card" onclick="switchModule(2)">
+          <div class="topic-card-header">
+            <h3>Mozgási és nyugalmi indukció</h3>
+            <span class="formula-badge">U<sub>i</sub> = B · l · v</span>
+          </div>
+          <p class="muted" style="font-size:0.88rem;">
+            Mozgási indukció U alakú sínpáron Lorentz-erőből, nyugalmi indukció mágnesrúddal és kölcsönös indukció elektromágnessel.
+          </p>
+        </div>
+        <div class="card topic-card" onclick="switchModule(3)">
+          <div class="topic-card-header">
+            <h3>Lenz-törvény és örvényáramok</h3>
+            <span class="formula-badge green">U<sub>i</sub> = −N · ΔΦ / Δt</span>
+          </div>
+          <p class="muted" style="font-size:0.88rem;">
+            Lenz törvénye, rézcsőbe ejtett mágnes, örvényáramok tömör és bevagdalt lemezben, valamint energiaviszonyok.
+          </p>
+        </div>
+        <div class="card topic-card" onclick="switchModule(4)">
+          <div class="topic-card-header">
+            <h3>Önindukció és mágneses energia</h3>
+            <span class="formula-badge green">E<sub>mágn</sub> = ½ L · I<sup>2</sup></span>
+          </div>
+          <p class="muted" style="font-size:0.88rem;">
+            A tekercs induktivitása (1 H), az áram késleltetése, mágneses energia tárolása és a mindennapi gyakorlati alkalmazások.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.9rem;">
+          <h3 style="font-size:1.1rem;font-weight:800;">🎯 Érettségi tanulási célok (V. fejezet)</h3>
+          <span class="muted" style="font-size:0.78rem;">Pipáld ki, amit már magabiztosan tudsz!</span>
+        </div>
+        <div class="grid-2" style="font-size:0.88rem;">
+          <label class="subcard" style="display:flex;gap:0.65rem;align-items:flex-start;cursor:pointer;">
+            <input type="checkbox" class="goal-cb" data-goal="g1" style="margin-top:0.2rem;accent-color:#10b981;">
+            <span>Alkalmazom Faraday indukciós törvényét, és össze tudom hasonlítani az elektrosztatikus és az indukált örvényes elektromos mezőt.</span>
+          </label>
+          <label class="subcard" style="display:flex;gap:0.65rem;align-items:flex-start;cursor:pointer;">
+            <input type="checkbox" class="goal-cb" data-goal="g2" style="margin-top:0.2rem;accent-color:#10b981;">
+            <span>Levezetem a mozgási indukciót (U<sub>i</sub> = B · l · v) Faraday-törvényből és Lorentz-erőből, és igazolom az energiamegmaradást.</span>
+          </label>
+          <label class="subcard" style="display:flex;gap:0.65rem;align-items:flex-start;cursor:pointer;">
+            <input type="checkbox" class="goal-cb" data-goal="g3" style="margin-top:0.2rem;accent-color:#10b981;">
+            <span>Értem a nyugalmi és a kölcsönös indukciót (U<sub>i</sub> = L<sub>em,tek</sub> · ΔI<sub>em</sub> / Δt), és ki tudom számítani L<sub>em,tek</sub> értékét.</span>
+          </label>
+          <label class="subcard" style="display:flex;gap:0.65rem;align-items:flex-start;cursor:pointer;">
+            <input type="checkbox" class="goal-cb" data-goal="g4" style="margin-top:0.2rem;accent-color:#10b981;">
+            <span>Lenz törvényével meghatározom az indukált áram irányát, és megmagyarázom a rézcsöves és örvényáramos kísérleteket.</span>
+          </label>
+          <label class="subcard" style="display:flex;gap:0.65rem;align-items:flex-start;cursor:pointer;">
+            <input type="checkbox" class="goal-cb" data-goal="g5" style="margin-top:0.2rem;accent-color:#10b981;">
+            <span>Kiszámítom a tekercs induktivitását (L) és mágneses energiáját (E<sub>mágn</sub> = ½ · L · I<sup>2</sup>), és ismerem a mechanikai analógiát.</span>
+          </label>
+          <label class="subcard" style="display:flex;gap:0.65rem;align-items:flex-start;cursor:pointer;">
+            <input type="checkbox" class="goal-cb" data-goal="g6" style="margin-top:0.2rem;accent-color:#10b981;">
+            <span>Bemutatom az indukció 7 gyakorlati alkalmazását (főzőlap, digitalizáló tábla, lakatfogó, induktív töltés, NFC, örvényáramú fék, Bláthy-villanyóra).</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 1. MODUL: INDUKÁLT FESZÜLTSÉG ÉS MEZŐ ==================== -->
+    <section id="mod-1" class="module-section stack hidden">
+      <div class="section-head">
+        <div>
+          <span class="badge">1. modul • Alapfogalmak</span>
+          <h2 style="margin-top:0.35rem;">Indukált feszültség és indukált elektromos mező</h2>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="switchModule(0)">← Vissza a térképre</button>
+      </div>
+
+      <div class="goal-box">
+        <strong style="font-size:0.82rem;color:#818cf8;text-transform:uppercase;letter-spacing:0.05em;">Tanulási célok</strong>
+        <ul>
+          <li>Faraday indukciós törvényének megfogalmazása és alkalmazása tekercsekre, vezetőhurkokra.</li>
+          <li>A nyugalmi és a mozgási indukció megkülönböztetése.</li>
+          <li>Az indukált elektromos mező tulajdonságainak összehasonlítása az elektrosztatikus mezővel.</li>
+        </ul>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:0.5rem;">Faraday-féle indukciós törvény</h3>
+          <p class="muted" style="font-size:0.9rem;">
+            Az időben változó mágneses tér maga körül elektromos teret hoz létre (indukál). Az indukált feszültség nagysága (U<sub>i</sub>) egyenesen arányos a mágneses tér fluxusváltozásával (ΔΦ) és a tekercs menetszámával (N), valamint fordítottan arányos a változás időtartamával (Δt). Vezetőhurok esetén N = 1.
+          </p>
+          <div class="formula-pill">
+            U<sub>i</sub> = N · <span class="frac"><span class="num">ΔΦ</span><span class="den">Δt</span></span>
+          </div>
+          <p class="muted" style="font-size:0.84rem;">
+            <strong>Nyugalmi indukció:</strong> a tekercs felülete állandó, a mágneses indukcióvektor (B) nagysága változik (pl. mozgó rúdmágnes vagy elektromágnes).<br>
+            <strong>Mozgási indukció:</strong> a B állandó, és a vezetőhurok felülete változik (pl. U alakú sínpáron mozgatott rúd).
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:0.5rem;">Az indukált elektromos mező és a betatron</h3>
+          <p class="muted" style="font-size:0.9rem;">
+            A változó mágneses mező akkor is indukál elektromos mezőt a térben, ha ott <strong>nincs vezető anyag</strong>. Ez a mező addig létezik, amíg a mágneses fluxus változik. Erővonalai a változó B-vonalakat körülvevő zárt görbék, így a mező <strong>örvényes</strong> és <strong>forrásmentes</strong>.
+          </p>
+          <p class="muted" style="font-size:0.9rem;margin-top:0.5rem;">
+            Ha az örvényes mezőbe elektronokat helyezünk, a zárt erővonal mentén ható erő gyorsuló körmozgásba hozza őket — ezen az elven működik a <strong>betatron</strong> részecskegyorsító. A zárt görbén végzett munka nem nulla, ezért az indukált mező <strong>nem konzervatív</strong>, benne a potenciál nem értelmezhető.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.75rem;">Elektrosztatikus mező és indukált elektromos mező összehasonlítása</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Szempont</th>
+                <th>Nyugvó töltések keltette elektromos mező</th>
+                <th>Változó mágneses mezővel indukált elektromos mező</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Erővonalak</strong></td>
+                <td>A pozitív töltésből a negatív felé mutatnak, a mező örvénymentes.</td>
+                <td>Önmagukba záródó görbék, a mező örvényes.</td>
+              </tr>
+              <tr>
+                <td><strong>Forrásosság</strong></td>
+                <td>A mezőt töltések hozzák létre, a mező forrásos.</td>
+                <td>A mező nem kötődik töltésekhez, a mező forrásmentes.</td>
+              </tr>
+              <tr>
+                <td><strong>Zárt görbén végzett munka</strong></td>
+                <td>Zérus, a mező konzervatív.</td>
+                <td>Nem zérus, a mező nem konzervatív.</td>
+              </tr>
+              <tr>
+                <td><strong>Potenciál</strong></td>
+                <td>A feszültség két potenciálérték különbsége.</td>
+                <td>A potenciál és a potenciális energia nem értelmezhető.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 1. INTERAKTÍV LABOR -->
+      <div class="lab-card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.85rem;">
+          <div>
+            <span class="badge">1. Interaktív Labor</span>
+            <h3 style="font-size:1.15rem;font-weight:800;margin-top:0.25rem;">Faraday-törvény és örvényes elektromos mező</h3>
+          </div>
+          <span id="lab1Badge" class="badge">Húzd a mágnest vagy indítsd az animációt!</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvasLab1" class="sim-canvas" width="760" height="360"></canvas>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-top:0.85rem;">
+          <button id="l1AutoBtn" type="button" class="btn btn-green btn-sm">⏸ Automatikus mozgatás: BE</button>
+          <button id="l1FlipBtn" type="button" class="btn btn-sm">🔄 Pólusok megfordítása (É ↔ D)</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="slider-group">
+            <div class="slider-label"><span>Menetszám (N)</span><span id="l1NVal" class="slider-val">400</span></div>
+            <input id="l1N" type="range" min="100" max="1000" step="50" value="400">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Mozgatás sebessége</span><span id="l1SpdVal" class="slider-val">1,5×</span></div>
+            <input id="l1Spd" type="range" min="0.4" max="3.0" step="0.1" value="1.5">
+          </div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-box"><span class="m-lbl">Menetszám (N)</span><span id="l1OutN" class="m-val">400</span></div>
+          <div class="metric-box"><span class="m-lbl">Sebesség (v)</span><span id="l1OutV" class="m-val">0,0 cm/s</span></div>
+          <div class="metric-box"><span class="m-lbl">Fluxusváltozás (ΔΦ / Δt)</span><span id="l1OutDPhi" class="m-val">0,00 mWb/s</span></div>
+          <div class="metric-box"><span class="m-lbl">Indukált feszültség (U<sub>i</sub>)</span><span id="l1OutU" class="m-val" style="color:#818cf8;">0,00 V</span></div>
+          <div class="metric-box"><span class="m-lbl">Indukált E mező iránya</span><span id="l1OutDir" class="m-val" style="font-size:0.82rem;">Nyugalom</span></div>
+        </div>
+      </div>
+
+      <!-- Villámellenőrző -->
+      <div class="card">
+        <span class="badge badge-amber" style="margin-bottom:0.5rem;">Villámellenőrző</span>
+        <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.75rem;">Indukálódik-e feszültség egy fémből készült toronyóra nagymutatójában a Föld mágneses terében való forgása közben?</h3>
+        <div class="grid-2" id="quickCheck1">
+          <button type="button" class="opt-btn" onclick="checkQuick1(true, this)"><span>A)</span><span>Igen, mert a vezető mutató a Föld mágneses erővonalait metszve mozog (mozgási indukció), de a feszültség rendkívül kicsi.</span></button>
+          <button type="button" class="opt-btn" onclick="checkQuick1(false, this)"><span>B)</span><span>Nem, mert a Föld mágneses tere időben állandó az óra helyén.</span></button>
+        </div>
+        <div id="quickCheck1Fb" class="hidden"></div>
+      </div>
+
+      <div class="module-footer">
+        <button type="button" class="btn btn-green" onclick="markModuleDone(1)">✓ 1. modul áttekintve</button>
+        <button type="button" class="btn btn-primary" onclick="markModuleDone(1); switchModule(2);">Tovább a 2. modulra →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. MODUL: MOZGÁSI ÉS NYUGALMI INDUKCIÓ ==================== -->
+    <section id="mod-2" class="module-section stack hidden">
+      <div class="section-head">
+        <div>
+          <span class="badge">2. modul • Indukciós jelenségek</span>
+          <h2 style="margin-top:0.35rem;">Mozgási és nyugalmi indukció, kölcsönös indukció</h2>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="switchModule(0)">← Vissza a térképre</button>
+      </div>
+
+      <div class="goal-box">
+        <strong style="font-size:0.82rem;color:#818cf8;text-transform:uppercase;letter-spacing:0.05em;">Tanulási célok</strong>
+        <ul>
+          <li>A mozgási indukció (U<sub>i</sub> = B · l · v · sin α) levezetése Faraday-törvényből és Lorentz-erőből.</li>
+          <li>A nyugalmi és kölcsönös indukció (U<sub>i</sub> = L<sub>em,tek</sub> · ΔI<sub>em</sub> / Δt) megértése.</li>
+          <li>A távolság és a vasmag hatásának vizsgálata kölcsönös indukciónál.</li>
+        </ul>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:0.5rem;">Mozgási indukció U alakú sínpáron</h3>
+          <p class="muted" style="font-size:0.88rem;">
+            Homogén B mágneses mezőben v sebességgel mozgatott, l hosszúságú fémrúd Δt idő alatt ΔA = l · Δx területtel változtatja a hurok felületét. Faraday törvényéből és a szabad elektronokra ható Lorentz-erőből (F<sub>L</sub> = Q · v · B = E · Q ⇒ E = v · B) egyaránt adódik:
+          </p>
+          <div class="formula-pill">
+            U<sub>i</sub> = B · l · v &nbsp;&nbsp;(α szögnél: U<sub>i</sub> = B · l · v · sin α)
+          </div>
+          <p class="muted" style="font-size:0.83rem;">
+            A zárt körben I<sub>i</sub> = U<sub>i</sub> / R áram folyik, a rúdra F<sub>L</sub> = I<sub>i</sub> · B · l fékezőerő hat. Az egyenletes mozgatáshoz kifejtett húzóerő munkája (W<sub>h</sub> = I<sub>i</sub> · B · l · Δx) pontosan megegyezik a termelt Joule-hővel (E<sub>el</sub> = U<sub>i</sub> · I<sub>i</sub> · Δt).
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:0.5rem;">Nyugalmi és kölcsönös indukció</h3>
+          <p class="muted" style="font-size:0.88rem;">
+            Rúdmágnessel: U<sub>i</sub> = N · A · ΔB / Δt. Elektromágnessel (B<sub>em</sub> = μ<sub>0</sub> · N<sub>em</sub> · I / l<sub>em</sub>) két tekercs között <strong>kölcsönös indukció</strong> lép fel:
+          </p>
+          <div class="formula-pill">
+            U<sub>i</sub> = L<sub>em,tek</sub> · <span class="frac"><span class="num">ΔI<sub>em</sub></span><span class="den">Δt</span></span>
+          </div>
+          <p class="muted" style="font-size:0.83rem;">
+            A kölcsönös indukciós együttható (L<sub>em,tek</sub>) a tekercsek méreteitől, menetszámaitól, a vasmagtól és a tekercsek egymáshoz viszonyított helyzetétől függ. Folyamatos feszültséghez az elektromágnes áramát folyamatosan változtatni kell (pl. szikrainduktor vagy váltakozó áram).
+          </p>
+        </div>
+      </div>
+
+      <!-- 2. INTERAKTÍV LABOR -->
+      <div class="lab-card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.85rem;">
+          <div>
+            <span class="badge">2. Interaktív Labor</span>
+            <h3 style="font-size:1.15rem;font-weight:800;margin-top:0.25rem;">Mozgási indukció U alakú sínpáron és energiamegmaradás</h3>
+          </div>
+          <span id="lab2Badge" class="badge">Állítsd a paramétereket vagy húzd a rudat!</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvasLab2" class="sim-canvas" width="760" height="360"></canvas>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-top:0.85rem;">
+          <button id="l2PlayBtn" type="button" class="btn btn-green btn-sm">⏸ Szünet</button>
+          <button id="l2DirBtn" type="button" class="btn btn-sm">⇄ Irány: Jobbra (ΔΦ &gt; 0)</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="slider-group">
+            <div class="slider-label"><span>Mágneses indukció (B)</span><span id="l2BVal" class="slider-val">0,80 T</span></div>
+            <input id="l2B" type="range" min="0.1" max="1.5" step="0.05" value="0.80">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Rúd hossza (l)</span><span id="l2LVal" class="slider-val">0,30 m</span></div>
+            <input id="l2L" type="range" min="0.10" max="0.50" step="0.02" value="0.30">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Sebesség (v)</span><span id="l2VVal" class="slider-val">2,5 m/s</span></div>
+            <input id="l2V" type="range" min="0.5" max="5.0" step="0.1" value="2.5">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Ellenállás (R)</span><span id="l2RVal" class="slider-val">4 Ω</span></div>
+            <input id="l2R" type="range" min="1" max="20" step="1" value="4">
+          </div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-box"><span class="m-lbl">Indukált feszültség (U<sub>i</sub>)</span><span id="l2OutU" class="m-val" style="color:#818cf8;">0,60 V</span></div>
+          <div class="metric-box"><span class="m-lbl">Indukált áram (I<sub>i</sub>)</span><span id="l2OutI" class="m-val" style="color:#34d399;">0,15 A</span></div>
+          <div class="metric-box"><span class="m-lbl">F<sub>L</sub> = F<sub>h</sub></span><span id="l2OutF" class="m-val" style="color:#fbbf24;">36,0 mN</span></div>
+          <div class="metric-box"><span class="m-lbl">P<sub>mech</sub> = P<sub>Joule</sub></span><span id="l2OutP" class="m-val">0,090 W</span></div>
+        </div>
+      </div>
+
+      <!-- 3. INTERAKTÍV LABOR -->
+      <div class="lab-card green-border">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.85rem;">
+          <div>
+            <span class="badge badge-green">3. Interaktív Labor</span>
+            <h3 style="font-size:1.15rem;font-weight:800;margin-top:0.25rem;">Kölcsönös indukció mérőkísérlet</h3>
+          </div>
+          <span id="lab3Badge" class="badge badge-green">Rögzíts mérési pontokat!</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvasLab3" class="sim-canvas" width="760" height="360"></canvas>
+        </div>
+
+        <div class="controls-grid">
+          <div class="slider-group">
+            <div class="slider-label"><span>Tekercsek távolsága (x)</span><span id="l3XVal" class="slider-val">0,0 cm</span></div>
+            <input id="l3X" type="range" min="0" max="9" step="1" value="0">
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;">
+            <button id="l3RecordBtn" type="button" class="btn btn-primary btn-sm">＋ Mérési pont rögzítése</button>
+            <button id="l3AllBtn" type="button" class="btn btn-green btn-sm">📊 Összes pont felvétele</button>
+            <button id="l3CoreBtn" type="button" class="btn btn-sm">🧲 Vasmag: BENT</button>
+            <button id="l3ClearBtn" type="button" class="btn btn-rose btn-sm">Törlés</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:0.85rem;">
+          <table id="lab3Table">
+            <thead>
+              <tr><th>x (cm)</th><th>0,0</th><th>0,5</th><th>1,0</th><th>1,5</th><th>2,0</th><th>2,5</th><th>3,0</th><th>3,5</th><th>4,0</th><th>4,5</th></tr>
+            </thead>
+            <tbody>
+              <tr id="lab3TableRow"><td><strong>U<sub>i</sub> (V)</strong></td><td>5,0</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Kidolgozott feladatok (2. modul) -->
+      <div class="stack">
+        <h3 style="font-size:1.25rem;font-weight:800;">Kidolgozott feladatok</h3>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+            <span class="badge badge-amber">1. kidolgozott feladat</span>
+            <h4 style="font-weight:800;">Lejtőn lecsúszó fémrúd és kondenzátor</h4>
+          </div>
+          <p style="font-size:0.92rem;margin-bottom:0.8rem;">
+            Egy, a vízszintessel 30°-os szöget bezáró lejtő tetején egy 4,7 nF kapacitású kondenzátor található. A kondenzátor két kivezetéséből párhuzamosan két sín fut le a lejtő aljára. A lejtőre merőlegesen homogén mágneses teret hozunk létre, amelynek erőssége 750 mT. A sínekre egy 8 cm hosszú fémrudat helyezünk, amely a két sínt merőlegesen köti össze, majd elengedjük. A rúd súrlódásmentesen 1,8 s alatt lecsúszik a síneken. Ezalatt milyen mértékben töltődik fel a kondenzátor? (g = 10 m/s<sup>2</sup>)
+          </p>
+          <button type="button" class="btn btn-sm" onclick="toggleSolution(this)">Részletes megoldás mutatása ▼</button>
+          <div class="solution-body hidden">
+            <p><strong>Adatok:</strong> α = 30°, C = 4,7 nF = 4,7 · 10<sup>−9</sup> F, B = 750 mT = 0,75 T, l = 8 cm = 0,08 m, t = 1,8 s.</p>
+            <p><strong>Elméleti alap:</strong> A lejtőn súrlódásmentesen lecsúszó rúd gyorsulása a = g · sin α. A merőleges mágneses térben mozgó rúdban U<sub>i</sub> = B · l · v feszültség indukálódik, amely feltölti a kondenzátort (Q = C · U<sub>max</sub>).</p>
+            <p><strong>Számítás:</strong> a = 10 m/s<sup>2</sup> · sin 30° = 5 m/s<sup>2</sup>. Maximális sebesség: v<sub>max</sub> = a · t = 5 m/s<sup>2</sup> · 1,8 s = 9 m/s. Maximális indukált feszültség: U<sub>max</sub> = 0,75 T · 0,08 m · 9 m/s = 0,54 V. A kondenzátor töltése: Q = 4,7 nF · 0,54 V = <strong>2,54 nC</strong>.</p>
+            <p><strong>Válasz:</strong> A kondenzátor 2,54 nC töltésre töltődik fel (a kis töltőáram miatt a Lorentz-erő fékező hatása elhanyagolható).</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+            <span class="badge badge-amber">2. kidolgozott feladat</span>
+            <h4 style="font-weight:800;">Egymásra tekercselt vasmagos tekercsek kölcsönös indukciós együtthatója</h4>
+          </div>
+          <p style="font-size:0.92rem;margin-bottom:0.8rem;">
+            Határozzuk meg két, egymásra tekercselt, hosszú, egyenes vasmagos tekercs kölcsönös indukciós együtthatóját! Legyen a két tekercs menetszáma 1200 és 7000 menetes, a vasmag relatív permeabilitása 1800, valamint a tekercsek közös hossza 14 cm, közös keresztmetszete 5 cm<sup>2</sup>.
+          </p>
+          <button type="button" class="btn btn-sm" onclick="toggleSolution(this)">Részletes megoldás mutatása ▼</button>
+          <div class="solution-body hidden">
+            <p><strong>Adatok:</strong> N<sub>tek</sub> = 1200, N<sub>em</sub> = 7000, μ<sub>r</sub> = 1800, μ<sub>0</sub> = 4π · 10<sup>−7</sup> Vs/(Am) ≈ 12,56 · 10<sup>−7</sup> Vs/(Am), l = 0,14 m, A = 5 · 10<sup>−4</sup> m<sup>2</sup>.</p>
+            <p><strong>Elméleti alap:</strong> Az elektromágnes belsejében B<sub>em</sub> = μ<sub>r</sub> · μ<sub>0</sub> · (N<sub>em</sub> · I) / l. Faraday törvénye alapján U<sub>i</sub> = N<sub>tek</sub> · A · ΔB<sub>em</sub> / Δt = L<sub>em,tek</sub> · ΔI / Δt, ahonnan L<sub>em,tek</sub> = μ<sub>r</sub> · μ<sub>0</sub> · <span class="frac"><span class="num">N<sub>tek</sub> · N<sub>em</sub> · A</span><span class="den">l</span></span>.</p>
+            <p><strong>Számítás:</strong> L<sub>em,tek</sub> = 1800 · 12,56 · 10<sup>−7</sup> · <span class="frac"><span class="num">1200 · 7000 · 5 · 10<sup>−4</sup></span><span class="den">0,14</span></span> ≈ <strong>67,86 H</strong> (pontosabban 4π-vel: 67,86 Vs/A).</p>
+            <p><strong>Válasz:</strong> A kölcsönös indukciós együttható 67,86 H, ami azt jelenti, hogy 1 A/s áramváltozás 67,86 V feszültséget indukál a másik tekercsben. (Megjegyzés: a tankönyv végeredményében 6,78-as tizedesvessző-elírás szerepel, de a szöveges magyarázatban már helyesen 67,8 V-ot ír.)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-footer">
+        <button type="button" class="btn btn-green" onclick="markModuleDone(2)">✓ 2. modul áttekintve</button>
+        <button type="button" class="btn btn-primary" onclick="markModuleDone(2); switchModule(3);">Tovább a 3. modulra →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. MODUL: LENZ-TÖRVÉNY ÉS ÖRVÉNYÁRAMOK ==================== -->
+    <section id="mod-3" class="module-section stack hidden">
+      <div class="section-head">
+        <div>
+          <span class="badge">3. modul • Indukált áram</span>
+          <h2 style="margin-top:0.35rem;">Lenz-törvény, indukált áram és örvényáramok</h2>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="switchModule(0)">← Vissza a térképre</button>
+      </div>
+
+      <div class="goal-box">
+        <strong style="font-size:0.82rem;color:#818cf8;text-transform:uppercase;letter-spacing:0.05em;">Tanulási célok</strong>
+        <ul>
+          <li>Lenz törvényének megfogalmazása és az indukált áram irányának meghatározása.</li>
+          <li>A rézcsőbe ejtett mágnes lassú ereszkedésének és a zárt vs. nyitott karikás kísérletnek a magyarázata.</li>
+          <li>Az örvényáramok kialakulásának, fékező- és hőhatásának megértése tömör és bevagdalt lemezben.</li>
+        </ul>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:0.5rem;">Lenz törvénye és a rézcsöves kísérlet</h3>
+          <p class="muted" style="font-size:0.88rem;">
+            A zárt vezetőben indukált áram iránya mindig olyan, hogy saját mágneses terének fluxusa kiegyenlítse az őt létrehozó fluxusváltozást (akadályozza az őt létrehozó hatást). Erre utal a mínusz előjel:
+          </p>
+          <div class="formula-pill">
+            U<sub>i</sub> = −N · <span class="frac"><span class="num">ΔΦ</span><span class="den">Δt</span></span>
+          </div>
+          <p class="muted" style="font-size:0.84rem;">
+            A zárt vezető a felé közeledő mágnest <strong>taszítja</strong>, a tőle távolodót <strong>vonzza</strong>. A rézcsőbe ejtett mágnes alatti csőszakasz taszítja, a felette lévő vonzza a mágnest (ellentétes irányú áramok), így a mágnes lassan, egyenletesen ereszkedik le.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:0.5rem;">Örvényáramok és energiaviszonyok</h3>
+          <p class="muted" style="font-size:0.88rem;">
+            Erős mágneses mezőben lengő <strong>tömör alumíniumlemezben</strong> az örvényes indukált elektromos mező zárt pályán folyó <strong>örvényáramokat</strong> kelt. Ezek Lenz törvénye miatt erősen fékezik a lengést, és hőhatásuk felmelegíti a lemezt.
+          </p>
+          <p class="muted" style="font-size:0.88rem;margin-top:0.5rem;">
+            A <strong>bevagdalt (fésűs) lemezben</strong> a rések megszakítják az örvényáramok útját, így a csillapodás jóval gyengébb. Mozgási indukciónál az általunk végzett húzási munka (W<sub>h</sub> = I<sub>i</sub> · B · l · Δx) teljes egészében Joule-hővé (E<sub>el</sub>) alakul.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4. INTERAKTÍV LABOR -->
+      <div class="lab-card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.85rem;">
+          <div>
+            <span class="badge">4. Interaktív Labor</span>
+            <h3 style="font-size:1.15rem;font-weight:800;margin-top:0.25rem;">Lenz-törvény labor (Rézcső és örvényáramú inga)</h3>
+          </div>
+          <div style="display:flex;gap:0.4rem;">
+            <button id="l4ModeTubeBtn" type="button" class="btn btn-primary btn-sm">1. Rézcsőbe ejtett mágnes</button>
+            <button id="l4ModePendBtn" type="button" class="btn btn-sm">2. Örvényáramú inga</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvasLab4" class="sim-canvas" width="760" height="360"></canvas>
+        </div>
+
+        <!-- 1. mód vezérlők -->
+        <div id="l4TubeControls">
+          <div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-top:0.85rem;">
+            <button id="l4DropBtn" type="button" class="btn btn-green btn-sm">▶ Mágnesek ejtése</button>
+            <select id="l4MatSel" class="btn btn-sm">
+              <option value="copper" selected>Jobb cső: Réz</option>
+              <option value="alu">Jobb cső: Alumínium</option>
+              <option value="plastic">Jobb cső: Műanyag</option>
+            </select>
+          </div>
+          <div class="controls-grid">
+            <div class="slider-group">
+              <div class="slider-label"><span>Mágnes erőssége (B)</span><span id="l4BVal" class="slider-val">1,0 T</span></div>
+              <input id="l4B" type="range" min="0.2" max="1.6" step="0.1" value="1.0">
+            </div>
+          </div>
+          <div class="metrics-row">
+            <div class="metric-box"><span class="m-lbl">Műanyag cső (szabadesés)</span><span id="l4TPl" class="m-val">0,00 s</span></div>
+            <div class="metric-box"><span class="m-lbl">Jobb cső esési idő</span><span id="l4TCu" class="m-val" style="color:#fbbf24;">0,00 s</span></div>
+            <div class="metric-box"><span class="m-lbl">Állapot</span><span id="l4TubeStatus" class="m-val" style="font-size:0.82rem;">Kattints az ejtésre!</span></div>
+          </div>
+        </div>
+
+        <!-- 2. mód vezérlők -->
+        <div id="l4PendControls" class="hidden">
+          <div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-top:0.85rem;">
+            <button id="l4SolidBtn" type="button" class="btn btn-primary btn-sm">Tömör lemez</button>
+            <button id="l4SlitBtn" type="button" class="btn btn-sm">Bevagdalt (fésűs) lemez</button>
+            <button id="l4MagToggleBtn" type="button" class="btn btn-sm">🧲 Mágnes: BE</button>
+            <button id="l4SwingBtn" type="button" class="btn btn-green btn-sm">↺ Újraindítás (kilendítés)</button>
+          </div>
+          <div class="metrics-row">
+            <div class="metric-box"><span class="m-lbl">Kilengési szög</span><span id="l4AngOut" class="m-val">45°</span></div>
+            <div class="metric-box"><span class="m-lbl">Hővé alakult energia</span><span id="l4HeatOut" class="m-val" style="color:#fb7185;">0%</span></div>
+            <div class="metric-box"><span class="m-lbl">Fékeződés</span><span id="l4DampOut" class="m-val" style="font-size:0.82rem;">Erős örvényáram</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kidolgozott feladat -->
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+          <span class="badge badge-amber">Kidolgozott feladat</span>
+          <h4 style="font-weight:800;">Függőleges sínpáron lecsúszó fémrúd végsebessége</h4>
+        </div>
+        <p style="font-size:0.92rem;margin-bottom:0.8rem;">
+          Függőleges helyzetű, hosszú, egymással párhuzamos fémsín áll egymástól 18 cm távolságban. A sínpár tetejét egy 3 Ω ellenállású fogyasztó köti össze. A fogyasztó alatt a sínpárt egy 15 g tömegű fémrúd köti össze, amely súrlódásmentesen képes lecsúszni. A sínekre és a rúdra merőleges, vízszintes mágneses tér nagysága 800 mT. Mekkora maximális sebességre gyorsul fel a rúd? Mekkora lesz ekkor a fogyasztó teljesítménye? Honnan származik a leadott energia? (g = 10 m/s<sup>2</sup>)
+        </p>
+        <button type="button" class="btn btn-sm" onclick="toggleSolution(this)">Részletes megoldás mutatása ▼</button>
+        <div class="solution-body hidden">
+          <p><strong>Adatok:</strong> l = 0,18 m, R = 3 Ω, m = 0,015 kg, B = 0,8 T, g = 10 m/s<sup>2</sup>.</p>
+          <p><strong>Elméleti alap:</strong> A lefelé csúszó rúdban U<sub>i</sub> = B · l · v<sub>max</sub> feszültség indukálódik, az I<sub>i</sub> = U<sub>i</sub> / R áramra felfelé mutató F<sub>L</sub> = I<sub>i</sub> · B · l Lorentz-erő hat. A maximális sebességnél F<sub>L</sub> = m · g, vagyis <span class="frac"><span class="num">B<sup>2</sup> · l<sup>2</sup> · v<sub>max</sub></span><span class="den">R</span></span> = m · g.</p>
+          <p><strong>Számítás:</strong> v<sub>max</sub> = <span class="frac"><span class="num">m · g · R</span><span class="den">B<sup>2</sup> · l<sup>2</sup></span></span> = <span class="frac"><span class="num">0,015 · 10 · 3</span><span class="den">0,64 · 0,0324</span></span> ≈ <strong>21,7 m/s</strong>. Teljesítmény: P = <span class="frac"><span class="num">B<sup>2</sup> · l<sup>2</sup> · v<sub>max</sub><sup>2</sup></span><span class="den">R</span></span> ≈ <strong>3,255 W</strong>. 1 s alatt a rúd 21,7 m-t süllyed, helyzeti energiája ΔE<sub>h</sub> = m · g · h = 0,015 · 10 · 21,7 = <strong>3,255 J</strong>-lal csökken.</p>
+          <p><strong>Válasz:</strong> A maximális sebesség 21,7 m/s, a teljesítmény 3,255 W, az energia a rúd helyzeti energiájának csökkenéséből származik, és a fogyasztón Joule-hővé alakul.</p>
+        </div>
+      </div>
+
+      <div class="module-footer">
+        <button type="button" class="btn btn-green" onclick="markModuleDone(3)">✓ 3. modul áttekintve</button>
+        <button type="button" class="btn btn-primary" onclick="markModuleDone(3); switchModule(4);">Tovább a 4. modulra →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. MODUL: ÖNINDUKCIÓ ÉS MÁGNESES ENERGIA ==================== -->
+    <section id="mod-4" class="module-section stack hidden">
+      <div class="section-head">
+        <div>
+          <span class="badge">4. modul • Önindukció és energia</span>
+          <h2 style="margin-top:0.35rem;">Önindukció, induktivitás, mágneses energia és alkalmazások</h2>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="switchModule(0)">← Vissza a térképre</button>
+      </div>
+
+      <div class="goal-box">
+        <strong style="font-size:0.82rem;color:#818cf8;text-transform:uppercase;letter-spacing:0.05em;">Tanulási célok</strong>
+        <ul>
+          <li>Az önindukció jelenségének, az induktivitás (1 H) fogalmának és képletének ismerete.</li>
+          <li>A mágneses energia (E<sub>mágn</sub> = ½ · L · I<sup>2</sup>) levezetése grafikonból és a mechanikai analógia alkalmazása.</li>
+          <li>Az indukció mindennapi és műszaki alkalmazásainak magyarázata.</li>
+        </ul>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:0.5rem;">Önindukció és induktivitás</h3>
+          <p class="muted" style="font-size:0.88rem;">
+            A tekercsben folyó áram változása saját magában is feszültséget indukál, ami késlelteti az áram beindulását és leállását. Az induktivitás (L) mértékegysége 1 V·s/A = <strong>1 H</strong> (henry, Joseph Henry tiszteletére):
+          </p>
+          <div class="formula-pill">
+            U<sub>i</sub> = −L · <span class="frac"><span class="num">ΔI</span><span class="den">Δt</span></span> &nbsp;&nbsp;|&nbsp;&nbsp; L = μ<sub>r</sub> · μ<sub>0</sub> · <span class="frac"><span class="num">N<sup>2</sup> · A</span><span class="den">l</span></span>
+          </div>
+          <p class="muted" style="font-size:0.84rem;">
+            A mágneses energia az (L · I)–I grafikon alatti háromszög területe: <strong>E<sub>mágn</sub> = ½ · L · I<sup>2</sup></strong>. Míg a feltöltött kondenzátor kivehető az áramkörből energiavesztés nélkül, a tekercs csak áram folyása közben tárol energiát (kivéve a rövidre zárt, alacsony hőmérsékletű <strong>szupravezető tekercset</strong>).
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:0.5rem;">Mechanikai és elektromágneses analógia</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Mechanika</th><th>Önindukció (Tekercs)</th></tr></thead>
+              <tbody>
+                <tr><td>Tömeg (tehetetlenség): <strong>m</strong></td><td>Induktivitás: <strong>L</strong></td></tr>
+                <tr><td>Sebesség: <strong>v</strong></td><td>Áramerősség: <strong>I</strong></td></tr>
+                <tr><td>Erő: <strong>F = m · Δv / Δt</strong></td><td>Külső feszültség: <strong>U = L · ΔI / Δt</strong></td></tr>
+                <tr><td>Mozgási energia: <strong>E<sub>m</sub> = ½ · m · v<sup>2</sup></strong></td><td>Mágneses energia: <strong>E<sub>mágn</sub> = ½ · L · I<sup>2</sup></strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. INTERAKTÍV LABOR -->
+      <div class="lab-card green-border">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.85rem;">
+          <div>
+            <span class="badge badge-green">5. Interaktív Labor</span>
+            <h3 style="font-size:1.15rem;font-weight:800;margin-top:0.25rem;">Önindukciós kapcsolás, I(t) grafikon és mágneses energia</h3>
+          </div>
+          <span id="lab5Badge" class="badge badge-green">Kapcsold be és ki a kört!</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvasLab5" class="sim-canvas" width="760" height="360"></canvas>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-top:0.85rem;">
+          <button id="l5OnBtn" type="button" class="btn btn-primary btn-sm">(1) Bekapcsolás (telepre)</button>
+          <button id="l5OffBtn" type="button" class="btn btn-rose btn-sm">(2) Kikapcsolás (zárt kör)</button>
+          <button id="l5ClearBtn" type="button" class="btn btn-sm">↺ Grafikon törlése</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="slider-group">
+            <div class="slider-label"><span>Induktivitás (L)</span><span id="l5LVal" class="slider-val">200 mH</span></div>
+            <input id="l5L" type="range" min="50" max="500" step="10" value="200">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Ellenállás (R)</span><span id="l5RVal" class="slider-val">8 Ω</span></div>
+            <input id="l5R" type="range" min="4" max="20" step="1" value="8">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Tápfeszültség (U)</span><span id="l5UVal" class="slider-val">16 V</span></div>
+            <input id="l5U" type="range" min="4" max="24" step="2" value="16">
+          </div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-box"><span class="m-lbl">Áramerősség I(t)</span><span id="l5OutI" class="m-val" style="color:#38bdf8;">0,00 A</span></div>
+          <div class="metric-box"><span class="m-lbl">Önindukciós feszültség (U<sub>önind</sub>)</span><span id="l5OutUind" class="m-val" style="color:#fb7185;">0,00 V</span></div>
+          <div class="metric-box"><span class="m-lbl">Időállandó (τ = L / R)</span><span id="l5OutTau" class="m-val">25,0 ms</span></div>
+          <div class="metric-box"><span class="m-lbl">Tárolt energia (E<sub>mágn</sub>)</span><span id="l5OutE" class="m-val" style="color:#34d399;">0,0 mJ</span></div>
+        </div>
+      </div>
+
+      <!-- A 7 gyakorlati alkalmazás -->
+      <div class="card">
+        <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:0.85rem;">Az indukció 7 gyakorlati alkalmazása</h3>
+        <div class="grid-4" style="font-size:0.82rem;">
+          <div class="subcard"><strong>1. Indukciós főzőlap</strong><p class="muted" style="margin-top:0.25rem;">A réztekercs változó mágneses tere örvényáramokat indukál a vas vagy acél edény aljában, amely közvetlenül melegszik.</p></div>
+          <div class="subcard"><strong>2. Digitalizáló tábla</strong><p class="muted" style="margin-top:0.25rem;">A toll tekercsének fluxusa feszültséget generál a tábla rácsos vezetékeiben, pontosan megadva az (x; y) pozíciót.</p></div>
+          <div class="subcard"><strong>3. Lakatfogó</strong><p class="muted" style="margin-top:0.25rem;">Az áramkör megszakítása nélkül, a vezetéket körbevevő vaspofákkal és mérőtekerccsel méri a változó áramot.</p></div>
+          <div class="subcard"><strong>4. Induktív töltés</strong><p class="muted" style="margin-top:0.25rem;">A töltőállomás tekercse kölcsönös indukcióval feszültséget kelt a telefon tekercsében, amelyet egyenirányító tölt az akkumulátorba.</p></div>
+          <div class="subcard"><strong>5. NFC kommunikáció</strong><p class="muted" style="margin-top:0.25rem;">Közel téri érintésmentes adatátvitel bankkártyákban, beléptetőkben és kereskedelmi lopásvédelemben.</p></div>
+          <div class="subcard"><strong>6. Örvényáramú fék és detektor</strong><p class="muted" style="margin-top:0.25rem;">Műszermutatók csillapítása, érmevizsgáló automaták és repülőtéri fémdetektorok működése.</p></div>
+          <div class="subcard"><strong>7. Bláthy-villanyóra (1889)</strong><p class="muted" style="margin-top:0.25rem;">Bláthy Ottó indukciós fogyasztásmérője: a forgó fémtárcsát állandó mágnes örvényárama fékezi egyenletesre.</p></div>
+        </div>
+      </div>
+
+      <!-- Kidolgozott feladatok (4. modul) -->
+      <div class="stack">
+        <h3 style="font-size:1.25rem;font-weight:800;">Kidolgozott feladatok</h3>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+            <span class="badge badge-amber">1. kidolgozott feladat</span>
+            <h4 style="font-weight:800;">Vízszintes U alakú sínpáron mozgatott rúd energiaviszonyai</h4>
+          </div>
+          <p style="font-size:0.92rem;margin-bottom:0.8rem;">
+            Homogén, B = 200 mT erősségű mágneses mezőben lévő U alakú sínpáron egy l = 20 cm hosszú fémrudat v = 0,4 m/s sebességgel egyenletesen mozgatunk. Mekkora az izzó ellenállása, ha az indukált áram erőssége 4 mA? Mekkora erőre van szükség a rúd mozgatásához? Mennyi energiát táplálunk az áramkörbe 10 s alatt? (A súrlódástól eltekintünk.)
+          </p>
+          <button type="button" class="btn btn-sm" onclick="toggleSolution(this)">Részletes megoldás mutatása ▼</button>
+          <div class="solution-body hidden">
+            <p><strong>Adatok:</strong> B = 0,2 T, l = 0,2 m, v = 0,4 m/s, I<sub>i</sub> = 0,004 A, t = 10 s.</p>
+            <p><strong>Elméleti alap:</strong> U<sub>i</sub> = B · l · v; R = U<sub>i</sub> / I<sub>i</sub>; F<sub>h</sub> = F<sub>L</sub> = I<sub>i</sub> · B · l; E = U<sub>i</sub> · I<sub>i</sub> · t.</p>
+            <p><strong>Számítás:</strong> U<sub>i</sub> = 0,2 · 0,2 · 0,4 = 0,016 V. Ellenállás: R = 0,016 / 0,004 = <strong>4 Ω</strong>. Mozgatóerő: F<sub>h</sub> = 0,004 · 0,2 · 0,2 = <strong>1,6 · 10<sup>−4</sup> N</strong>. Betáplált energia: E = 0,016 · 0,004 · 10 = <strong>6,4 · 10<sup>−4</sup> J</strong>.</p>
+            <p><strong>Válasz:</strong> Az izzó ellenállása 4 Ω, a szükséges húzóerő 1,6 · 10<sup>−4</sup> N, a 10 s alatt betáplált energia 6,4 · 10<sup>−4</sup> J.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+            <span class="badge badge-amber">2. kidolgozott feladat</span>
+            <h4 style="font-weight:800;">Az ITER termonukleáris reaktor toroid tekercse</h4>
+          </div>
+          <p style="font-size:0.92rem;margin-bottom:0.8rem;">
+            A leendő ITER termonukleáris reaktor 4 K-re hűtött szupravezető toroid tekercsében I = 80 kA árammal B = 8 T nagyságú mágneses mező alakul ki. A tekercs középkörének sugara R<sub>közép</sub> = 5 m, a tekercs keresztmetszetének átmérője d = 3 m. Hány menetes toroid tekercset használnak, és mekkora mágneses energiát tárol?
+          </p>
+          <button type="button" class="btn btn-sm" onclick="toggleSolution(this)">Részletes megoldás mutatása ▼</button>
+          <div class="solution-body hidden">
+            <p><strong>Adatok:</strong> I = 8 · 10<sup>4</sup> A, B = 8 T, R<sub>közép</sub> = 5 m, d = 3 m ⇒ r = 1,5 m, A = π · r<sup>2</sup> ≈ 7,07 m<sup>2</sup>, l = 2π · R<sub>közép</sub> = 10π m.</p>
+            <p><strong>Elméleti alap:</strong> Toroid belsejében B = μ<sub>0</sub> · N · I / l, induktivitása L = μ<sub>0</sub> · N<sup>2</sup> · A / l, mágneses energiája E<sub>mágn</sub> = ½ · L · I<sup>2</sup>.</p>
+            <p><strong>Számítás:</strong> Menetszám: N = <span class="frac"><span class="num">B · 2π · R<sub>közép</sub></span><span class="den">μ<sub>0</sub> · I</span></span> = <span class="frac"><span class="num">8 · 10π</span><span class="den">4π · 10<sup>−7</sup> · 8 · 10<sup>4</sup></span></span> = <strong>2500 menet</strong>. Induktivitás: L = <span class="frac"><span class="num">4π · 10<sup>−7</sup> · 2500<sup>2</sup> · 2,25π</span><span class="den">10π</span></span> ≈ <strong>1,77 H</strong>. Energia: E<sub>mágn</sub> = 0,5 · 1,767 · (8 · 10<sup>4</sup>)<sup>2</sup> ≈ <strong>5,65 · 10<sup>9</sup> J = 5,65 GJ</strong>.</p>
+            <p><strong>Válasz:</strong> A tekercs 2500 menetes, induktivitása 1,77 H, és 5,65 GJ mágneses energiát tárol.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-footer">
+        <button type="button" class="btn btn-green" onclick="markModuleDone(4)">✓ 4. modul áttekintve</button>
+        <button type="button" class="btn btn-primary" onclick="markModuleDone(4); switchModule(5);">Tovább az Érettségi gyakorlóra →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. MODUL: ÉRETTSÉGI GYAKORLÓ ==================== -->
+    <section id="mod-5" class="module-section stack hidden">
+      <div class="section-head">
+        <div>
+          <span class="badge badge-green">5. modul • Érettségi ellenőrzés</span>
+          <h2 style="margin-top:0.35rem;">Érettségi gyakorló</h2>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="switchModule(0)">← Vissza a térképre</button>
+      </div>
+
+      <div class="tab-bar">
+        <button id="tabDrillBtn" type="button" class="tab-btn active-green" onclick="switchPracticeTab('drill')">⚡ Nő / Csökken / Nem változik (10)</button>
+        <button id="tabQuizBtn" type="button" class="tab-btn" onclick="switchPracticeTab('quiz')">📝 Érettségi teszt (10)</button>
+        <button id="tabEssayBtn" type="button" class="tab-btn" onclick="switchPracticeTab('essay')">✍️ Esszékérdések (2)</button>
+      </div>
+
+      <!-- 1. fül: Gyorsgyakorló -->
+      <div id="practiceDrill" class="card stack">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
+          <div>
+            <span class="badge badge-green">Gyorsgyakorló • 10 kérdés</span>
+            <h3 style="font-size:1.15rem;font-weight:800;margin-top:0.25rem;">Nő, csökken vagy nem változik?</h3>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <span id="drillProgressText" class="badge">1 / 10</span>
+            <span id="drillScoreText" class="badge badge-green">Pont: 0 / 10</span>
+            <button type="button" class="btn btn-sm" onclick="restartDrill()">↺ Újrakezdés</button>
+          </div>
+        </div>
+        <div id="drillCardArea" class="stack"></div>
+      </div>
+
+      <!-- 2. fül: Érettségi teszt -->
+      <div id="practiceQuiz" class="card stack hidden">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
+          <div>
+            <span class="badge">Összefoglaló ellenőrzés</span>
+            <h3 style="font-size:1.15rem;font-weight:800;margin-top:0.25rem;">Érettségi teszt (10 kérdés)</h3>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <span id="quizScoreBadge" class="badge badge-green">Eredmény: 0 / 10</span>
+            <button type="button" class="btn btn-sm" onclick="restartQuiz()">↺ Újrakezdés</button>
+          </div>
+        </div>
+        <div id="quizContainer" class="stack"></div>
+      </div>
+
+      <!-- 3. fül: Esszékérdések -->
+      <div id="practiceEssay" class="stack hidden">
+        <div class="card">
+          <span class="badge" style="margin-bottom:0.5rem;">1. Esszékérdés</span>
+          <h3 style="font-size:1.15rem;font-weight:800;margin-bottom:0.5rem;">Az induktív töltés</h3>
+          <p class="muted" style="font-size:0.9rem;margin-bottom:0.85rem;">
+            Ismertesse a nyugalmi indukció jelenségét! Nevezze meg a jelenség felfedezőjét és azt, hogy melyik században történt a felfedezés! Mutassa be az induktív töltés példáján keresztül a kölcsönös indukció jelenségét! Indokolja meg a töltőállomáshoz használt változó áram szükségességét! Ismertesse a változó mágneses tér által indukált elektromos mező tulajdonságait, szerkezetét! Fogalmazza meg Lenz törvényét! Indokolja meg az akkumulátor feltöltéséhez az egyenirányítás szükségességét, valamint a töltőállomás és a készülék közelségének szerepét!
+          </p>
+          <button type="button" class="btn btn-sm" onclick="toggleSolution(this)">Javítási útmutató és kulcspontok mutatása ▼</button>
+          <div class="solution-body hidden">
+            <p><strong>1. Felfedező és század:</strong> Michael Faraday, 19. század (1831).</p>
+            <p><strong>2. Nyugalmi és kölcsönös indukció:</strong> Állandó felületű tekercsben a mágneses tér változása feszültséget indukál (U<sub>i</sub> = N · ΔΦ / Δt). A töltőállomás tekercsének változó mágneses tere a készülék tekercsében indukál feszültséget (U<sub>i</sub> = L<sub>em,tek</sub> · ΔI / Δt).</p>
+            <p><strong>3. Változó áram szerepe:</strong> Állandó áram állandó B-t hoz létre, így ΔΦ = 0, nincs indukció; a folyamatos energiaátvitelhez folyamatos fluxusváltozás kell.</p>
+            <p><strong>4. Indukált elektromos mező:</strong> Forrásmentes, örvényes (zárt görbék a változó B-vonalak körül), nem konzervatív, potenciál nem értelmezhető.</p>
+            <p><strong>5. Lenz-törvény:</strong> Az indukált áram saját mágneses terével akadályozza az őt létrehozó fluxusváltozást.</p>
+            <p><strong>6. Egyenirányítás és közelség:</strong> A készülékben változó irányú feszültség indukálódik, az akkumulátor töltéséhez viszont egyirányú áram kell (egyenirányító). A B-vonalak a tekercsből kilépve ívesen szétnyílnak, ezért a nagy hatásfokhoz a két tekercsnek nagyon közel kell lennie egymáshoz.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-green" style="margin-bottom:0.5rem;">2. Esszékérdés • Emelt érettségi</span>
+          <h3 style="font-size:1.15rem;font-weight:800;margin-bottom:0.5rem;">Mozgási indukció</h3>
+          <blockquote class="subcard muted" style="font-size:0.84rem;font-style:italic;margin-bottom:0.75rem;">
+            „A delejvillamosság tüneményeiből magyarázható a forgódelejesség is. Ha tudniillik rézkorong tetőirányos tengelye körül delejpatkó sarkai között forgattatik, midőn mind tengelye, mind körzete rézsodronyok által a sokszorozóval közlekedik, a sokszorozónak tűje azonnal elhajlást szenved: mi bizonyítja, hogy a korongban másod villanyfolyam származék.” (Schirkhuber Móricz, Pest, 1851)
+          </blockquote>
+          <p class="muted" style="font-size:0.9rem;margin-bottom:0.85rem;">
+            Homogén mágneses térben egy fémrúd mozog az indukcióvonalakra merőleges síkban, sebességvektora merőleges a rúdra. Ismertesse a rúdban indukálódott feszültség létrejöttének okát! Magyarázza meg a rúd sebessége és a rúdban indukált feszültség közötti kapcsolatot! Mutassa be, honnan származik az R ellenállású fogyasztóra jutó energia! Ismertesse a Lenz-törvényt a mozgási indukció esetére! Mutassa be a mozgási indukció és a Lenz-törvény egy-egy gyakorlati példáját!
+          </p>
+          <button type="button" class="btn btn-sm" onclick="toggleSolution(this)">Javítási útmutató és kulcspontok mutatása ▼</button>
+          <div class="solution-body hidden">
+            <p><strong>1. A feszültség létrejöttének oka:</strong> A mozgó rúd szabad elektronjaira Lorentz-erő (F<sub>L</sub> = Q · v · B) hat, amely a rúd egyik vége felé tereli őket, töltésmegoszlást és E = v · B elektromos teret létrehozva. Faraday törvényéből a felületváltozás (ΔA = l · v · Δt) adja ugyanezt.</p>
+            <p><strong>2. Sebességfüggés:</strong> U<sub>i</sub> = B · l · v, az indukált feszültség egyenesen arányos a rúd sebességével.</p>
+            <p><strong>3. Energia eredete:</strong> A zárt körben folyó I<sub>i</sub> = U<sub>i</sub> / R áram miatt a rúdra fékező Lorentz-erő (F<sub>L</sub> = I<sub>i</sub> · B · l) hat. A külső húzóerő munkája (W<sub>h</sub> = F<sub>h</sub> · Δx) alakul elektromos energiává, majd a fogyasztón Joule-hővé.</p>
+            <p><strong>4. Lenz-törvény:</strong> Az indukált áram olyan irányú, hogy mágneses tere és a fellépő Lorentz-erő akadályozza a rúd mozgását.</p>
+            <p><strong>5. Gyakorlati példák:</strong> Mozgási indukció: csőben áramló vezető folyadék sebességmérése, Faraday-korong. Lenz-törvény: örvényáramú fék, rézcsőbe ejtett mágnes, érmevizsgáló automata.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- KÉPLETGYŰJTEMÉNY MODAL -->
+  <div id="formulasModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 style="font-size:1.15rem;font-weight:800;">📘 Képletgyűjtemény – V. Indukció és mágneses energia</h3>
+          <p class="muted" style="font-size:0.78rem;">12. évfolyam • Érettségi összefoglaló</p>
+        </div>
+        <button id="closeFormulasBtn" type="button" class="btn btn-sm">✕</button>
+      </div>
+      <div class="modal-body grid-2" style="font-size:0.88rem;">
+        <div class="subcard stack" style="gap:0.55rem;">
+          <strong style="color:#818cf8;">Indukált feszültség és mozgási indukció</strong>
+          <div><strong>Faraday-törvény:</strong> U<sub>i</sub> = −N · <span class="frac"><span class="num">ΔΦ</span><span class="den">Δt</span></span> &nbsp; [V]</div>
+          <div><strong>Nyugalmi indukció:</strong> U<sub>i</sub> = −N · <span class="frac"><span class="num">A · ΔB</span><span class="den">Δt</span></span></div>
+          <div><strong>Mozgási indukció:</strong> U<sub>i</sub> = B · l · v · sin α</div>
+          <div><strong>Lorentz-erő:</strong> F<sub>L</sub> = Q · v · B &nbsp; és &nbsp; F<sub>L</sub> = I<sub>i</sub> · B · l</div>
+          <div><strong>Munka és Joule-hő:</strong> W<sub>h</sub> = I<sub>i</sub> · B · l · Δx = U<sub>i</sub> · I<sub>i</sub> · Δt</div>
+        </div>
+        <div class="subcard stack" style="gap:0.55rem;">
+          <strong style="color:#34d399;">Kölcsönös indukció, önindukció és energia</strong>
+          <div><strong>Kölcsönös indukció:</strong> U<sub>i</sub> = L<sub>em,tek</sub> · <span class="frac"><span class="num">ΔI<sub>em</sub></span><span class="den">Δt</span></span></div>
+          <div><strong>Önindukció:</strong> U<sub>i</sub> = −L · <span class="frac"><span class="num">ΔI</span><span class="den">Δt</span></span></div>
+          <div><strong>Induktivitás:</strong> L = μ<sub>r</sub> · μ<sub>0</sub> · <span class="frac"><span class="num">N<sup>2</sup> · A</span><span class="den">l</span></span> &nbsp; [1 H = 1 V·s/A]</div>
+          <div><strong>Mágneses energia:</strong> E<sub>mágn</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> · L · I<sup>2</sup> &nbsp; [J]</div>
+          <div class="muted" style="font-size:0.78rem;">μ<sub>0</sub> = 4π · 10<sup>−7</sup> V·s/(A·m) ≈ 12,56 · 10<sup>−7</sup> V·s/(A·m)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HALADÁS NULLÁZÁSA MODAL -->
+  <div id="resetModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 style="font-size:1.1rem;font-weight:800;color:#fb7185;">Haladás nullázása</h3>
+        <button id="cancelResetX" type="button" class="btn btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted" style="font-size:0.9rem;margin-bottom:1.1rem;">
+          Biztosan lenullázod az összes eddigi előrehaladásodat (áttekintett modulok, kipróbált szimulációk, célok, gyorsgyakorló és érettségi teszt eredmények)?
+        </p>
+        <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+          <button id="cancelResetBtn" type="button" class="btn btn-sm">Mégse</button>
+          <button id="confirmResetBtn" type="button" class="btn btn-sm btn-rose" style="background:#e11d48;color:#fff;border-color:#e11d48;">Igen, nullázás</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         KONSTANSOK ÉS ÁLLAPOTKEZELÉS
+      ===================================================================== */
+      const LOGICAL_W = 760;
+      const LOGICAL_H = 360;
+      const STORAGE_KEY = 'fizika_v_indukcio_labor_v3';
+
+      function makeDefaultState() {
+        return {
+          currentModule: 0,
+          lightMode: false,
+          largeFont: false,
+          modulesDone: [0],
+          labsDone: [],
+          goals: {},
+          drillAnswers: {},
+          drillCurrent: 0,
+          quizAnswers: {}
+        };
+      }
+
+      let state = loadState();
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return makeDefaultState();
+          return Object.assign(makeDefaultState(), JSON.parse(raw));
+        } catch (e) {
+          return makeDefaultState();
+        }
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        updateProgressUI();
+      }
+
+      function isLightMode() {
+        return document.documentElement.classList.contains('light');
+      }
+
+      function getCanvasColors() {
+        if (isLightMode()) {
+          return {
+            bg: '#f8fafc',
+            panel: '#eef2f7',
+            grid: 'rgba(15, 23, 42, 0.12)',
+            text: '#0f172a',
+            muted: '#475569',
+            wire: '#334155',
+            copper: '#b45309'
+          };
+        }
+        return {
+          bg: '#0c1324',
+          panel: '#131d36',
+          grid: 'rgba(148, 163, 184, 0.16)',
+          text: '#f1f5f9',
+          muted: '#94a3b8',
+          wire: '#64748b',
+          copper: '#d97706'
+        };
+      }
+
+      /* Saját roundRectPath segédfüggvény (ctx.roundRect elkerülése) */
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+        const head = 9;
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width || 2.5;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - 0.45), y2 - head * Math.sin(ang - 0.45));
+        ctx.lineTo(x2 - head * Math.cos(ang + 0.45), y2 - head * Math.sin(ang + 0.45));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /* Fix logikai méretű canvas inicializálás */
+      const canvases = {};
+      function initAllCanvases() {
+        const ids = ['canvasLab1', 'canvasLab2', 'canvasLab3', 'canvasLab4', 'canvasLab5'];
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        ids.forEach(function (id) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.width = LOGICAL_W * dpr;
+          el.height = LOGICAL_H * dpr;
+          const ctx = el.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          canvases[id] = { el: el, ctx: ctx };
+        });
+      }
+
+      function getCanvasPoint(el, clientX, clientY) {
+        const rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) return { x: 0, y: 0 };
+        return {
+          x: (clientX - rect.left) * (LOGICAL_W / rect.width),
+          y: (clientY - rect.top) * (LOGICAL_H / rect.height)
+        };
+      }
+
+      /* =====================================================================
+         NAVIGÁCIÓ, TÉMA ÉS HALADÁS
+      ===================================================================== */
+      function applyThemeAndFont() {
+        document.documentElement.classList.toggle('light', !!state.lightMode);
+        document.documentElement.classList.toggle('large-font', !!state.largeFont);
+        document.getElementById('themeIcon').textContent = state.lightMode ? '🌙' : '☀️';
+        document.getElementById('themeLabel').textContent = state.lightMode ? 'Sötét mód' : 'Világos mód';
+        document.getElementById('fontLabel').textContent = state.largeFont ? 'Betű: Nagy' : 'Betű: Normál';
+        renderActiveCanvas();
+      }
+
+      window.switchModule = function (idx) {
+        state.currentModule = idx;
+        if (state.modulesDone.indexOf(0) === -1) state.modulesDone.push(0);
+        document.querySelectorAll('.module-section').forEach(function (sec, i) {
+          sec.classList.toggle('hidden', i !== idx);
+        });
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          const n = Number(btn.getAttribute('data-nav'));
+          btn.classList.toggle('active', n === idx);
+        });
+        closeSidebar();
+        saveState();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderActiveCanvas();
+      };
+
+      window.markModuleDone = function (idx) {
+        if (state.modulesDone.indexOf(idx) === -1) {
+          state.modulesDone.push(idx);
+          saveState();
+        }
+      };
+
+      function markLabDone(id) {
+        if (state.labsDone.indexOf(id) === -1) {
+          state.labsDone.push(id);
+          const b = document.getElementById('lab' + id + 'Badge');
+          if (b) {
+            b.textContent = '✓ Kipróbálva';
+            b.className = 'badge badge-green';
+          }
+          saveState();
+        }
+      }
+
+      window.goToPracticeTab = function (tab) {
+        window.switchModule(5);
+        window.switchPracticeTab(tab);
+      };
+
+      window.switchPracticeTab = function (tab) {
+        document.getElementById('practiceDrill').classList.toggle('hidden', tab !== 'drill');
+        document.getElementById('practiceQuiz').classList.toggle('hidden', tab !== 'quiz');
+        document.getElementById('practiceEssay').classList.toggle('hidden', tab !== 'essay');
+        document.getElementById('tabDrillBtn').className = 'tab-btn' + (tab === 'drill' ? ' active-green' : '');
+        document.getElementById('tabQuizBtn').className = 'tab-btn' + (tab === 'quiz' ? ' active' : '');
+        document.getElementById('tabEssayBtn').className = 'tab-btn' + (tab === 'essay' ? ' active' : '');
+      };
+
+      window.toggleSolution = function (btn) {
+        const body = btn.nextElementSibling;
+        const hidden = body.classList.contains('hidden');
+        body.classList.toggle('hidden', !hidden);
+        btn.textContent = hidden ? 'Megoldás elrejtése ▲' : 'Részletes megoldás mutatása ▼';
+      };
+
+      window.checkQuick1 = function (isCorrect, btn) {
+        const fb = document.getElementById('quickCheck1Fb');
+        fb.classList.remove('hidden');
+        fb.className = 'feedback-box ' + (isCorrect ? 'ok' : 'err');
+        fb.innerHTML = isCorrect
+          ? '<strong>✓ Helyes!</strong> A fém mutató forgása közben metszi a Föld mágneses erővonalait, ezért a mutató két vége között nagyon kicsi feszültség indukálódik.'
+          : '<strong>✕ Nem egészen!</strong> Bár a Föld mágneses tere állandó, a vezető mutató mozog benne (mozgási indukció), így rendkívül kicsi feszültség indukálódik rajta.';
+      };
+
+      function updateProgressUI() {
+        const modCount = state.modulesDone.length;
+        const labCount = state.labsDone.length;
+        const drillAns = Object.keys(state.drillAnswers).length;
+        const quizAns = Object.keys(state.quizAnswers).length;
+        const pct = Math.min(100, Math.round((modCount / 6) * 35 + (labCount / 5) * 35 + (drillAns / 10) * 15 + (quizAns / 10) * 15));
+
+        document.getElementById('sidebarPercent').textContent = pct + '%';
+        document.getElementById('mobileProgressBadge').textContent = pct + '%';
+        document.getElementById('sidebarProgressBar').style.width = pct + '%';
+        document.getElementById('sidebarBreakdown').textContent = modCount + '/6 modul • ' + labCount + '/5 labor';
+        document.getElementById('statModules').textContent = modCount;
+        document.getElementById('statLabs').textContent = labCount;
+        document.getElementById('statQuiz').textContent = quizAns > 0 ? calcQuizScore() : '—';
+        document.getElementById('statDrill').textContent = 'Gyorsgyakorló: ' + (drillAns > 0 ? calcDrillScore() : '—') + ' / 10';
+
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          const n = Number(btn.getAttribute('data-nav'));
+          btn.querySelector('.nav-check').classList.toggle('done', state.modulesDone.indexOf(n) !== -1);
+        });
+        [1, 2, 3, 5].forEach(function (id) {
+          const b = document.getElementById('lab' + id + 'Badge');
+          if (b && state.labsDone.indexOf(id) !== -1) {
+            b.textContent = '✓ Kipróbálva';
+            b.className = 'badge badge-green';
+          }
+        });
+      }
+
+      /* =====================================================================
+         1. LABOR: FARADAY-TÖRVÉNY ÉS ÖRVÉNYES ELEKTROMOS MEZŐ
+      ===================================================================== */
+      const lab1 = {
+        magX: 110, // 40 .. 255
+        prevX: 110,
+        vel: 0,
+        auto: true,
+        phase: 0,
+        northRight: true,
+        dragging: false
+      };
+
+      function updateLab1(dt) {
+        const spd = parseFloat(document.getElementById('l1Spd').value);
+        if (lab1.auto && !lab1.dragging) {
+          lab1.phase += dt * spd * 1.9;
+          lab1.magX = 148 + Math.sin(lab1.phase) * 95;
+        }
+        const rawVel = (lab1.magX - lab1.prevX) / Math.max(dt, 0.016);
+        lab1.vel = lab1.vel * 0.72 + rawVel * 0.28;
+        lab1.prevX = lab1.magX;
+      }
+
+      function drawLab1() {
+        const pack = canvases.canvasLab1;
+        if (!pack) return;
+        const ctx = pack.ctx;
+        const c = getCanvasColors();
+        const N = Number(document.getElementById('l1N').value);
+        const spd = parseFloat(document.getElementById('l1Spd').value);
+        document.getElementById('l1NVal').textContent = N;
+        document.getElementById('l1SpdVal').textContent = spd.toFixed(1).replace('.', ',') + '×';
+
+        const poleSign = lab1.northRight ? 1 : -1;
+        const dPhiDt = poleSign * (lab1.vel / 180) * 1.8; // mWb/s
+        const Ui = -(N / 400) * dPhiDt * 1.4; // V
+
+        document.getElementById('l1OutN').textContent = N;
+        document.getElementById('l1OutV').textContent = (lab1.vel * 0.15).toFixed(1).replace('.', ',') + ' cm/s';
+        document.getElementById('l1OutDPhi').textContent = (dPhiDt >= 0 ? '+' : '−') + Math.abs(dPhiDt).toFixed(2).replace('.', ',') + ' mWb/s';
+        document.getElementById('l1OutU').textContent = (Ui >= 0 ? '+' : '−') + Math.abs(Ui).toFixed(2).replace('.', ',') + ' V';
+        document.getElementById('l1OutDir').textContent = Math.abs(Ui) < 0.08 ? 'Nyugalom (E = 0)' : (Ui > 0 ? 'Óramutatóval ellentétes' : 'Óramutatóval megegyező');
+
+        ctx.fillStyle = c.bg;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        const splitX = 465;
+        ctx.strokeStyle = c.grid;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(splitX, 16); ctx.lineTo(splitX, LOGICAL_H - 16); ctx.stroke();
+
+        // Analóg feszültségmérő (-5 ... 0 ... +5)
+        const gx = 235, gy = 112, gr = 74;
+        roundRectPath(ctx, gx - 98, 20, 196, 114, 14);
+        ctx.fillStyle = c.panel; ctx.fill();
+        ctx.strokeStyle = c.grid; ctx.lineWidth = 1.5; ctx.stroke();
+
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(gx, gy, gr, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+        ctx.fillStyle = c.muted; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'center';
+        for (let k = -5; k <= 5; k++) {
+          const a = -Math.PI / 2 + (k / 5) * 1.15;
+          const x1 = gx + Math.cos(a) * (gr - 6), y1 = gy + Math.sin(a) * (gr - 6);
+          const x2 = gx + Math.cos(a) * (gr + 2), y2 = gy + Math.sin(a) * (gr + 2);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          if (k % 5 === 0) ctx.fillText(k > 0 ? '+' + k : String(k), gx + Math.cos(a) * (gr - 18), gy + Math.sin(a) * (gr - 18) + 4);
+        }
+        const needleA = -Math.PI / 2 + Math.max(-1.15, Math.min(1.15, (Ui / 4.5) * 1.15));
+        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + Math.cos(needleA) * (gr - 8), gy + Math.sin(needleA) * (gr - 8)); ctx.stroke();
+        ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(gx, gy, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = c.text; ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText('Feszültségmérő (V)', gx, gy + 18);
+
+        // Vezetékek a tekercshez
+        const coilX = 290, coilY = 248;
+        ctx.strokeStyle = c.wire; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(gx - 35, 134); ctx.lineTo(gx - 35, 165); ctx.lineTo(coilX, 165); ctx.lineTo(coilX, coilY - 40);
+        ctx.moveTo(gx + 35, 134); ctx.lineTo(gx + 35, 165); ctx.lineTo(coilX + 115, 165); ctx.lineTo(coilX + 115, coilY - 40);
+        ctx.stroke();
+
+        // Tekercs menetei
+        const loops = Math.min(12, Math.max(5, Math.round(N / 85)));
+        const step = 115 / loops;
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3.5;
+        for (let i = 0; i < loops; i++) {
+          ctx.beginPath();
+          ctx.ellipse(coilX + i * step + 5, coilY, 10, 42, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Rúdmágnes és mágneses erővonalak
+        const mw = 110, mh = 34;
+        const mx = lab1.magX, my = coilY - mh / 2;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)'; ctx.lineWidth = 1.5;
+        [-22, -10, 10, 22].forEach(function (dy) {
+          ctx.beginPath();
+          ctx.moveTo(mx + mw, coilY + dy * 0.45);
+          ctx.quadraticCurveTo(mx + mw + 45, coilY + dy * 1.7, mx + mw + 90, coilY + dy * 2.1);
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = lab1.northRight ? '#2563eb' : '#dc2626';
+        ctx.fillRect(mx, my, mw / 2, mh);
+        ctx.fillStyle = lab1.northRight ? '#dc2626' : '#2563eb';
+        ctx.fillRect(mx + mw / 2, my, mw / 2, mh);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.strokeRect(mx, my, mw, mh);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(lab1.northRight ? 'D' : 'É', mx + mw * 0.25, coilY + 5);
+        ctx.fillText(lab1.northRight ? 'É' : 'D', mx + mw * 0.75, coilY + 5);
+
+        ctx.fillStyle = c.muted; ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillText('← Húzd egérrel/ujjal a rúdmágnest →', 210, 336);
+
+        // Jobb oldal: Keresztmetszet + örvényes E-vonalak
+        const cx = 612, cy = 185;
+        ctx.fillStyle = c.text; ctx.font = 'bold 13px Inter, sans-serif';
+        ctx.fillText('Keresztmetszet: B és örvényes E', cx, 36);
+
+        // Örvényes E-vonalak (piros koncentrikus körök)
+        const eStrength = Math.min(1, Math.abs(Ui) / 1.8);
+        if (eStrength > 0.05) {
+          [112, 86].forEach(function (rad) {
+            ctx.strokeStyle = 'rgba(244, 63, 94, ' + (0.35 + eStrength * 0.65) + ')';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+            const dir = Ui > 0 ? -1 : 1; // CCW vs CW
+            [0, Math.PI / 2, Math.PI, Math.PI * 1.5].forEach(function (a) {
+              const ax = cx + Math.cos(a) * rad, ay = cy + Math.sin(a) * rad;
+              const tx = -Math.sin(a) * dir, ty = Math.cos(a) * dir;
+              drawArrow(ctx, ax - tx * 8, ay - ty * 8, ax + tx * 8, ay + ty * 8, '#f43f5e', 2.4);
+            });
+          });
+        }
+
+        // B-erővonalak (kék megmaradó, zöld megjelenő, piros eltűnő)
+        const sym = lab1.northRight ? '×' : '•';
+        const pts = [[-36,-32],[0,-36],[36,-32],[-40,0],[0,0],[40,0],[-36,32],[0,36],[36,32]];
+        ctx.font = 'bold 18px Inter, sans-serif';
+        pts.forEach(function (p, i) {
+          let col = '#38bdf8';
+          if (dPhiDt > 0.12 && i % 2 === 0) col = '#10b981';
+          else if (dPhiDt < -0.12 && i % 2 === 0) col = '#f43f5e';
+          ctx.fillStyle = col;
+          ctx.fillText(sym, cx + p[0], cy + p[1] + 6);
+        });
+
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillStyle = '#38bdf8'; ctx.fillText('■ Megmaradó B', 530, 336);
+        ctx.fillStyle = '#10b981'; ctx.fillText('■ ΔB > 0', 615, 336);
+        ctx.fillStyle = '#f43f5e'; ctx.fillText('■ ΔB < 0 / E', 690, 336);
+      }
+
+      /* =====================================================================
+         2. LABOR: MOZGÁSI INDUKCIÓ U ALAKÚ SÍNPÁRON
+      ===================================================================== */
+      const lab2 = {
+        rodX: 340, // 180 .. 640
+        dir: 1,
+        playing: true,
+        dragging: false,
+        electronPhase: 0
+      };
+
+      function updateLab2(dt) {
+        const v = parseFloat(document.getElementById('l2V').value);
+        if (lab2.playing && !lab2.dragging) {
+          lab2.rodX += lab2.dir * v * 42 * dt;
+          if (lab2.rodX > 640) lab2.rodX = 200;
+          if (lab2.rodX < 200) lab2.rodX = 640;
+        }
+        lab2.electronPhase += lab2.dir * v * dt * 2.2;
+      }
+
+      function drawLab2() {
+        const pack = canvases.canvasLab2;
+        if (!pack) return;
+        const ctx = pack.ctx;
+        const c = getCanvasColors();
+
+        const B = parseFloat(document.getElementById('l2B').value);
+        const l = parseFloat(document.getElementById('l2L').value);
+        const v = parseFloat(document.getElementById('l2V').value);
+        const R = parseFloat(document.getElementById('l2R').value);
+
+        document.getElementById('l2BVal').textContent = B.toFixed(2).replace('.', ',') + ' T';
+        document.getElementById('l2LVal').textContent = l.toFixed(2).replace('.', ',') + ' m';
+        document.getElementById('l2VVal').textContent = v.toFixed(1).replace('.', ',') + ' m/s';
+        document.getElementById('l2RVal').textContent = R + ' Ω';
+
+        const Ui = B * l * v;
+        const Ii = Ui / R;
+        const FL = Ii * B * l;
+        const P = Ui * Ii;
+
+        document.getElementById('l2OutU').textContent = Ui.toFixed(2).replace('.', ',') + ' V';
+        document.getElementById('l2OutI').textContent = Ii.toFixed(2).replace('.', ',') + ' A';
+        document.getElementById('l2OutF').textContent = (FL * 1000).toFixed(1).replace('.', ',') + ' mN';
+        document.getElementById('l2OutP').textContent = P.toFixed(3).replace('.', ',') + ' W';
+
+        ctx.fillStyle = c.bg;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        const railLeft = 110, railRight = 690, railTop = 76, railBot = 284;
+
+        // Színkódolt B-erővonalak
+        ctx.font = 'bold 16px Inter, sans-serif'; ctx.textAlign = 'center';
+        for (let x = railLeft + 26; x <= railRight - 14; x += 38) {
+          for (let y = railTop + 26; y <= railBot - 20; y += 36) {
+            let col = c.grid;
+            if (x < lab2.rodX) {
+              col = (lab2.dir > 0 && x > lab2.rodX - 58) ? '#10b981' : '#38bdf8';
+            } else if (lab2.dir < 0 && x < lab2.rodX + 58) {
+              col = '#f43f5e';
+            }
+            ctx.fillStyle = col;
+            ctx.fillText('×', x, y);
+          }
+        }
+
+        // U alakú sínpár
+        ctx.strokeStyle = c.wire; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(railRight, railTop); ctx.lineTo(railLeft, railTop);
+        ctx.lineTo(railLeft, railBot); ctx.lineTo(railRight, railBot);
+        ctx.stroke();
+
+        // Izzó a bal száron (dinamikus fényerő)
+        const glow = Math.min(1, P / 0.5);
+        const bulbY = (railTop + railBot) / 2;
+        if (glow > 0.03) {
+          ctx.fillStyle = 'rgba(251, 191, 36, ' + (0.15 + glow * 0.45) + ')';
+          ctx.beginPath(); ctx.arc(railLeft, bulbY, 26 + glow * 16, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(251, 191, 36, ' + (0.25 + glow * 0.75) + ')';
+        ctx.beginPath(); ctx.arc(railLeft, bulbY, 20, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText('R', railLeft, bulbY + 4);
+
+        // Mozgó fémrúd
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(lab2.rodX, railTop - 16); ctx.lineTo(lab2.rodX, railBot + 16); ctx.stroke();
+
+        // Indukált áram nyilak (CCW ha jobbra, CW ha balra)
+        const midX = (railLeft + lab2.rodX) / 2;
+        if (lab2.dir > 0) {
+          drawArrow(ctx, midX + 20, railTop, midX - 20, railTop, '#10b981', 3);
+          drawArrow(ctx, midX - 20, railBot, midX + 20, railBot, '#10b981', 3);
+          drawArrow(ctx, lab2.rodX, bulbY + 28, lab2.rodX, bulbY - 28, '#10b981', 3);
+        } else {
+          drawArrow(ctx, midX - 20, railTop, midX + 20, railTop, '#f43f5e', 3);
+          drawArrow(ctx, midX + 20, railBot, midX - 20, railBot, '#f43f5e', 3);
+          drawArrow(ctx, lab2.rodX, bulbY - 28, lab2.rodX, bulbY + 28, '#f43f5e', 3);
+        }
+
+        // Erővektorok (Fh és FL)
+        const vecLen = 45 + Math.min(45, FL * 700);
+        drawArrow(ctx, lab2.rodX, bulbY, lab2.rodX + lab2.dir * vecLen, bulbY, '#10b981', 3.5);
+        ctx.fillStyle = '#10b981'; ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText('v, Fh', lab2.rodX + lab2.dir * (vecLen + 24), bulbY + 4);
+
+        drawArrow(ctx, lab2.rodX, bulbY - 34, lab2.rodX - lab2.dir * vecLen, bulbY - 34, '#f43f5e', 3.5);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillText('FL', lab2.rodX - lab2.dir * (vecLen + 16), bulbY - 30);
+
+        ctx.fillStyle = c.muted; ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillText('Kék ×: megmaradó B   |   Zöld ×: növekvő (ΔΦ > 0)   |   Piros ×: csökkenő (ΔΦ < 0)', LOGICAL_W / 2, 338);
+      }
+
+      /* =====================================================================
+         3. LABOR: KÖLCSÖNÖS INDUKCIÓ MÉRŐKÍSÉRLET (110. OLDAL)
+      ===================================================================== */
+      const lab3Points = [
+        { x: 0.0, u: 5.0 }, { x: 0.5, u: 3.2 }, { x: 1.0, u: 2.5 }, { x: 1.5, u: 1.7 }, { x: 2.0, u: 1.5 },
+        { x: 2.5, u: 1.2 }, { x: 3.0, u: 1.0 }, { x: 3.5, u: 0.86 }, { x: 4.0, u: 0.74 }, { x: 4.5, u: 0.62 }
+      ];
+      const lab3 = {
+        idx: 0,
+        hasCore: true,
+        recorded: { 0: 5.0 },
+        pulse: 0
+      };
+
+      function updateLab3(dt) {
+        lab3.pulse += dt * 4;
+      }
+
+      function renderLab3Table() {
+        const row = document.getElementById('lab3TableRow');
+        let html = '<td><strong>U<sub>i</sub> (V)</strong></td>';
+        for (let i = 0; i < lab3Points.length; i++) {
+          const val = lab3.recorded[i];
+          html += '<td>' + (val !== undefined ? val.toFixed(2).replace('.', ',') : '—') + '</td>';
+        }
+        row.innerHTML = html;
+      }
+
+      function drawLab3() {
+        const pack = canvases.canvasLab3;
+        if (!pack) return;
+        const ctx = pack.ctx;
+        const c = getCanvasColors();
+        const pt = lab3Points[lab3.idx];
+        const uCur = lab3.hasCore ? pt.u : +(pt.u * 0.14).toFixed(2);
+        document.getElementById('l3XVal').textContent = pt.x.toFixed(1).replace('.', ',') + ' cm';
+
+        ctx.fillStyle = c.bg;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        const splitX = 395;
+        ctx.strokeStyle = c.grid; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(splitX, 16); ctx.lineTo(splitX, LOGICAL_H - 16); ctx.stroke();
+
+        // Bal oldal: Elrendezés
+        const cy = 175, emX = 48, gap = lab3.idx * 14, tekX = emX + 106 + gap;
+
+        // Szétnyíló B-vonalak
+        const alpha = 0.35 + 0.25 * Math.sin(lab3.pulse);
+        ctx.strokeStyle = 'rgba(56, 189, 248, ' + alpha + ')'; ctx.lineWidth = 1.8;
+        [-36, -18, 0, 18, 36].forEach(function (dy) {
+          ctx.beginPath();
+          ctx.moveTo(emX + 94, cy + dy * 0.45);
+          ctx.quadraticCurveTo(emX + 155, cy + dy * 1.45, Math.min(splitX - 14, emX + 265), cy + dy * 2.5);
+          ctx.stroke();
+        });
+
+        // Vasmag
+        if (lab3.hasCore) {
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(emX - 8, cy - 16, 110, 32);
+          ctx.fillRect(tekX - 8, cy - 16, 110, 32);
+        }
+
+        // Elektromágnes és tekercs
+        roundRectPath(ctx, emX, cy - 36, 94, 72, 10);
+        ctx.fillStyle = '#6366f1'; ctx.fill();
+        roundRectPath(ctx, tekX, cy - 36, 94, 72, 10);
+        ctx.fillStyle = '#10b981'; ctx.fill();
+
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Elektromágnes', emX + 47, cy - 4);
+        ctx.font = '11px Inter, sans-serif'; ctx.fillText('(20 V~)', emX + 47, cy + 14);
+        ctx.font = 'bold 12px Inter, sans-serif'; ctx.fillText('Tekercs', tekX + 47, cy + 4);
+
+        // Digitális voltmérő
+        roundRectPath(ctx, 130, 265, 160, 58, 10);
+        ctx.fillStyle = c.panel; ctx.fill();
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#10b981'; ctx.font = 'bold 22px Inter, sans-serif';
+        ctx.fillText(uCur.toFixed(2).replace('.', ',') + ' V', 210, 302);
+        ctx.fillStyle = c.muted; ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.fillText('x = ' + pt.x.toFixed(1).replace('.', ',') + ' cm', (emX + 94 + tekX) / 2, cy + 62);
+
+        // Jobb oldal: Ui(x) grafikon
+        const gL = 445, gR = 730, gT = 48, gB = 305;
+        const gW = gR - gL, gH = gB - gT;
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(gL, gT); ctx.lineTo(gL, gB); ctx.lineTo(gR, gB); ctx.stroke();
+
+        // Rácsvonalak
+        ctx.strokeStyle = c.grid; ctx.lineWidth = 1;
+        ctx.fillStyle = c.muted; ctx.font = '11px Inter, sans-serif';
+        for (let v = 1; v <= 5; v++) {
+          const y = gB - (v / 5.5) * gH;
+          ctx.beginPath(); ctx.moveTo(gL, y); ctx.lineTo(gR, y); ctx.stroke();
+          ctx.textAlign = 'right'; ctx.fillText(v + ' V', gL - 6, y + 4);
+        }
+        for (let x = 0; x <= 5; x++) {
+          const px = gL + (x / 5) * gW;
+          ctx.beginPath(); ctx.moveTo(px, gT); ctx.lineTo(px, gB); ctx.stroke();
+          ctx.textAlign = 'center'; ctx.fillText(x, px, gB + 16);
+        }
+        ctx.fillStyle = c.text; ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.textAlign = 'left'; ctx.fillText('Ui (V)', gL - 22, gT - 14);
+        ctx.textAlign = 'right'; ctx.fillText('x (cm)', gR, gB + 34);
+
+        // Rögzített pontok
+        Object.keys(lab3.recorded).forEach(function (k) {
+          const idx = Number(k);
+          const val = lab3.recorded[k];
+          const px = gL + (lab3Points[idx].x / 5) * gW;
+          const py = gB - (val / 5.5) * gH;
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // Aktuális pont kiemelve
+        const curPx = gL + (pt.x / 5) * gW;
+        const curPy = gB - (uCur / 5.5) * gH;
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.arc(curPx, curPy, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+      }
+
+      /* =====================================================================
+         4. LABOR: LENZ-TÖRVÉNY (RÉZCSŐ ÉS ÖRVÉNYÁRAMÚ INGA)
+      ===================================================================== */
+      const lab4 = {
+        mode: 'tube', // 'tube' | 'pend'
+        dropping: true,
+        yPl: 0, vPl: 0, tPl: 0,
+        yCu: 0, tCu: 0,
+        pendSolid: true,
+        magOn: true,
+        ang: 0.78,
+        angVel: 0,
+        heatPct: 0
+      };
+
+      function updateLab4(dt) {
+        if (lab4.mode === 'tube') {
+          if (lab4.dropping) {
+            if (lab4.yPl < 1) {
+              lab4.vPl += 1.65 * dt;
+              lab4.yPl = Math.min(1, lab4.yPl + lab4.vPl * dt);
+              lab4.tPl += dt;
+            }
+            const mat = document.getElementById('l4MatSel').value;
+            const B = parseFloat(document.getElementById('l4B').value);
+            const factor = mat === 'copper' ? 1.0 : (mat === 'alu' ? 0.55 : 0.0);
+            if (lab4.yCu < 1) {
+              if (factor === 0) {
+                lab4.yCu = lab4.yPl;
+                lab4.tCu = lab4.tPl;
+              } else {
+                const vTerm = 0.24 / (factor * B * B + 0.12);
+                lab4.yCu = Math.min(1, lab4.yCu + Math.min(vTerm, 1.4) * dt);
+                lab4.tCu += dt;
+              }
+            }
+            document.getElementById('l4TPl').textContent = lab4.tPl.toFixed(2).replace('.', ',') + ' s';
+            document.getElementById('l4TCu').textContent = lab4.tCu.toFixed(2).replace('.', ',') + ' s';
+            if (lab4.yPl >= 1 && lab4.yCu >= 1) {
+              lab4.dropping = false;
+              document.getElementById('l4TubeStatus').textContent = 'Mindkét mágnes leért!';
+            } else {
+              document.getElementById('l4TubeStatus').textContent = 'Esés folyamatban...';
+            }
+          }
+        } else {
+          const inField = Math.abs(lab4.ang) < 0.30;
+          let damp = 0.08;
+          if (lab4.magOn && inField) {
+            damp = lab4.pendSolid ? 5.8 : 0.45;
+            lab4.heatPct = Math.min(100, lab4.heatPct + Math.abs(lab4.angVel) * damp * dt * 14);
+          }
+          const acc = -9.5 * Math.sin(lab4.ang) - damp * lab4.angVel;
+          lab4.angVel += acc * dt;
+          lab4.ang += lab4.angVel * dt;
+          document.getElementById('l4AngOut').textContent = Math.round(lab4.ang * 180 / Math.PI) + '°';
+          document.getElementById('l4HeatOut').textContent = Math.round(lab4.heatPct) + '%';
+          document.getElementById('l4DampOut').textContent = !lab4.magOn ? 'Nincs mágneses fék' : (lab4.pendSolid ? 'Erős örvényáram' : 'Gyenge (rések miatt)');
+        }
+      }
+
+      function drawLab4() {
+        const pack = canvases.canvasLab4;
+        if (!pack) return;
+        const ctx = pack.ctx;
+        const c = getCanvasColors();
+        ctx.fillStyle = c.bg;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        if (lab4.mode === 'tube') {
+          const topY = 48, tubeH = 264, tubeW = 54;
+          const x1 = 230, x2 = 520;
+          const mat = document.getElementById('l4MatSel').value;
+          const rightCol = mat === 'copper' ? 'rgba(217,119,6,0.35)' : (mat === 'alu' ? 'rgba(148,163,184,0.35)' : 'rgba(148,163,184,0.16)');
+          const rightStroke = mat === 'copper' ? '#d97706' : '#94a3b8';
+
+          ctx.fillStyle = 'rgba(148,163,184,0.16)';
+          ctx.fillRect(x1 - tubeW / 2, topY, tubeW, tubeH);
+          ctx.strokeStyle = c.muted; ctx.lineWidth = 2; ctx.strokeRect(x1 - tubeW / 2, topY, tubeW, tubeH);
+
+          ctx.fillStyle = rightCol;
+          ctx.fillRect(x2 - tubeW / 2, topY, tubeW, tubeH);
+          ctx.strokeStyle = rightStroke; ctx.lineWidth = 2.5; ctx.strokeRect(x2 - tubeW / 2, topY, tubeW, tubeH);
+
+          function drawMag(cx, frac) {
+            const y = topY + frac * (tubeH - 42);
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(cx - 16, y, 32, 21);
+            ctx.fillStyle = '#2563eb'; ctx.fillRect(cx - 16, y + 21, 32, 21);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('É', cx, y + 14); ctx.fillText('D', cx, y + 35);
+            return y;
+          }
+          drawMag(x1, lab4.yPl);
+          const yCu = drawMag(x2, lab4.yCu);
+
+          if (mat !== 'plastic' && lab4.yCu > 0.02 && lab4.yCu < 0.98) {
+            // Vonzó és taszító indukált áramgyűrűk
+            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.ellipse(x2, yCu - 12, 34, 7, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = '#f43f5e';
+            ctx.beginPath(); ctx.ellipse(x2, yCu + 54, 34, 7, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillStyle = '#10b981'; ctx.fillText('I (vonzás)', x2 + 44, yCu - 8);
+            ctx.fillStyle = '#f43f5e'; ctx.fillText('I (taszítás)', x2 + 44, yCu + 58);
+            drawArrow(ctx, x2 - 46, yCu + 21, x2 - 46, yCu + 55, '#38bdf8', 2.5);
+            drawArrow(ctx, x2 - 46, yCu + 21, x2 - 46, yCu - 13, '#f59e0b', 2.5);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#38bdf8'; ctx.fillText('G', x2 - 54, yCu + 52);
+            ctx.fillStyle = '#f59e0b'; ctx.fillText('Ffék', x2 - 54, yCu - 6);
+          }
+
+          ctx.fillStyle = c.text; ctx.font = 'bold 13px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('Műanyag cső (szabadesés)', x1, 30);
+          ctx.fillText(mat === 'copper' ? 'Rézcső (Lenz-fékezés)' : (mat === 'alu' ? 'Alumínium cső' : 'Műanyag cső'), x2, 30);
+        } else {
+          const pivX = 380, pivY = 38, len = 215;
+          if (lab4.magOn) {
+            roundRectPath(ctx, pivX - 58, pivY + len - 36, 116, 72, 10);
+            ctx.fillStyle = 'rgba(99, 102, 241, 0.2)'; ctx.fill();
+            ctx.strokeStyle = '#6366f1'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = c.muted; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Erős mágneses tér (B)', pivX, 342);
+          }
+          const bx = pivX + Math.sin(lab4.ang) * len;
+          const by = pivY + Math.cos(lab4.ang) * len;
+          ctx.strokeStyle = c.wire; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(pivX, pivY); ctx.lineTo(bx, by); ctx.stroke();
+          ctx.fillStyle = c.text; ctx.beginPath(); ctx.arc(pivX, pivY, 6, 0, Math.PI * 2); ctx.fill();
+
+          ctx.save();
+          ctx.translate(bx, by); ctx.rotate(-lab4.ang);
+          ctx.fillStyle = '#94a3b8'; ctx.fillRect(-34, -24, 68, 48);
+          ctx.strokeStyle = c.text; ctx.lineWidth = 1.5; ctx.strokeRect(-34, -24, 68, 48);
+          if (!lab4.pendSolid) {
+            ctx.fillStyle = c.bg;
+            for (let sx = -22; sx <= 22; sx += 11) ctx.fillRect(sx - 2, -6, 4, 30);
+          } else if (lab4.magOn && Math.abs(lab4.angVel) > 0.08 && Math.abs(lab4.ang) < 0.32) {
+            ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(-12, 0, 12, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(12, 0, 12, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      /* =====================================================================
+         5. LABOR: ÖNINDUKCIÓ, I(t) ÉS (L·I)–I MÁGNESES ENERGIA
+      ===================================================================== */
+      const lab5 = {
+        on: true,
+        curI: 0,
+        tMs: 0,
+        history: [{ t: 0, i: 0, on: true }]
+      };
+
+      function updateLab5(dt) {
+        const L = Number(document.getElementById('l5L').value) / 1000;
+        const R = Number(document.getElementById('l5R').value);
+        const U = Number(document.getElementById('l5U').value);
+        const Imax = U / R;
+        const tau = L / R; // s
+        const target = lab5.on ? Imax : 0;
+
+        const simDt = dt * 0.06; // lassított valós idő, hogy jól látszódjon ms-ban
+        const dI = (target - lab5.curI) * (1 - Math.exp(-simDt / tau));
+        lab5.curI += dI;
+        lab5.tMs += simDt * 1000;
+        if (lab5.tMs > 160) {
+          lab5.tMs = 0;
+          lab5.history = [{ t: 0, i: lab5.curI, on: lab5.on }];
+        } else {
+          lab5.history.push({ t: lab5.tMs, i: lab5.curI, on: lab5.on });
+          if (lab5.history.length > 350) lab5.history.shift();
+        }
+
+        const uInd = -(lab5.on ? (U - lab5.curI * R) : (-lab5.curI * R));
+        const E = 0.5 * L * lab5.curI * lab5.curI;
+
+        document.getElementById('l5LVal').textContent = Math.round(L * 1000) + ' mH';
+        document.getElementById('l5RVal').textContent = R + ' Ω';
+        document.getElementById('l5UVal').textContent = U + ' V';
+        document.getElementById('l5OutI').textContent = lab5.curI.toFixed(2).replace('.', ',') + ' A';
+        document.getElementById('l5OutUind').textContent = uInd.toFixed(2).replace('.', ',') + ' V';
+        document.getElementById('l5OutTau').textContent = (tau * 1000).toFixed(1).replace('.', ',') + ' ms';
+        document.getElementById('l5OutE').textContent = (E * 1000).toFixed(1).replace('.', ',') + ' mJ';
+      }
+
+      function drawLab5() {
+        const pack = canvases.canvasLab5;
+        if (!pack) return;
+        const ctx = pack.ctx;
+        const c = getCanvasColors();
+        const R = Number(document.getElementById('l5R').value);
+        const U = Number(document.getElementById('l5U').value);
+        const Imax = U / R;
+        const ratio = Math.min(1, lab5.curI / Math.max(Imax, 0.01));
+
+        ctx.fillStyle = c.bg;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        // 1. Bal felül: Áramkör (114. oldal)
+        roundRectPath(ctx, 14, 14, 340, 170, 12);
+        ctx.fillStyle = c.panel; ctx.fill();
+        ctx.strokeStyle = c.grid; ctx.lineWidth = 1.5; ctx.stroke();
+
+        ctx.strokeStyle = c.wire; ctx.lineWidth = 2.5;
+        ctx.strokeRect(48, 44, 270, 112);
+
+        // Izzó
+        ctx.fillStyle = 'rgba(251, 191, 36, ' + (0.18 + ratio * 0.82) + ')';
+        ctx.beginPath(); ctx.arc(105, 44, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.stroke();
+
+        // Tekercs + vasmag
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+        for (let k = 0; k < 6; k++) {
+          ctx.beginPath(); ctx.arc(195 + k * 14, 44, 7, Math.PI, 0); ctx.stroke();
+        }
+        ctx.strokeStyle = c.text; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(186, 30); ctx.lineTo(276, 30); ctx.stroke();
+
+        // Váltókapcsoló jelzés alul
+        ctx.fillStyle = lab5.on ? '#10b981' : '#f43f5e';
+        ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(lab5.on ? 'Kapcsoló: (1) TELEPEN' : 'Kapcsoló: (2) ZÁRT KÖR (telep nélkül)', 183, 142);
+
+        // 2. Jobb felül: I(t) grafikon
+        const gL = 398, gR = 738, gT = 28, gB = 172;
+        roundRectPath(ctx, 368, 14, 378, 170, 12);
+        ctx.fillStyle = c.panel; ctx.fill();
+        ctx.strokeStyle = c.grid; ctx.lineWidth = 1.5; ctx.stroke();
+
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(gL, gT); ctx.lineTo(gL, gB); ctx.lineTo(gR, gB); ctx.stroke();
+        ctx.fillStyle = c.muted; ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'left'; ctx.fillText('I (A)', gL + 4, gT + 10);
+        ctx.textAlign = 'right'; ctx.fillText('t (ms)', gR, gB - 6);
+
+        for (let i = 1; i < lab5.history.length; i++) {
+          const p0 = lab5.history[i - 1], p1 = lab5.history[i];
+          ctx.strokeStyle = p1.on ? '#38bdf8' : '#f43f5e';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(gL + (p0.t / 160) * (gR - gL), gB - (p0.i / (Imax * 1.15)) * (gB - gT));
+          ctx.lineTo(gL + (p1.t / 160) * (gR - gL), gB - (p1.i / (Imax * 1.15)) * (gB - gT));
+          ctx.stroke();
+        }
+
+        // 3. Alul: (L·I) – I energia háromszög
+        roundRectPath(ctx, 14, 198, 732, 148, 12);
+        ctx.fillStyle = c.panel; ctx.fill();
+        ctx.strokeStyle = c.grid; ctx.lineWidth = 1.5; ctx.stroke();
+
+        const tL = 74, tR = 460, tT = 220, tB = 322;
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(tL, tT); ctx.lineTo(tL, tB); ctx.lineTo(tR, tB); ctx.stroke();
+
+        const triW = ratio * (tR - tL - 20);
+        const triH = ratio * (tB - tT - 12);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.35)';
+        ctx.beginPath(); ctx.moveTo(tL, tB); ctx.lineTo(tL + triW, tB); ctx.lineTo(tL + triW, tB - triH); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(tL, tB); ctx.lineTo(tR - 20, tT + 12); ctx.stroke();
+
+        ctx.fillStyle = c.text; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('L · I', tL + 6, tT + 10);
+        ctx.fillText('I', tR - 10, tB + 14);
+        ctx.fillStyle = '#34d399'; ctx.font = 'bold 15px Inter, sans-serif';
+        ctx.fillText('Mágneses energia: E = ½ · L · I²', 488, 265);
+        ctx.fillStyle = c.muted; ctx.font = '12px Inter, sans-serif';
+        ctx.fillText('A beszínezett háromszög területe', 488, 288);
+        ctx.fillText('a tekercsben tárolt mágneses energia.', 488, 306);
+      }
+
+      /* =====================================================================
+         GYORSGYAKORLÓ (10 KÉRDÉS) ÉS ÉRETTSÉGI TESZT (10 KÉRDÉS)
+      ===================================================================== */
+      const drillData = [
+        { q: 'Egy tekercs felé kétszer gyorsabban közelítünk ugyanazzal a rúdmágnessel. Hogyan változik az indukált feszültség nagysága?', ans: 'no', exp: 'Az időtartam (Δt) feleződik, így U<sub>i</sub> = N · ΔΦ / Δt kétszeresére nő.' },
+        { q: 'Homogén mágneses térben mozgó fémrúd sebességvektora a B-re merőleges irányból 30°-os szögűre fordul (B, l és v nagysága változatlan). Hogyan változik az indukált feszültség?', ans: 'csokken', exp: 'U<sub>i</sub> = B · l · v · sin α. Mivel sin 30° = 0,5 < sin 90° = 1, a feszültség a felére csökken.' },
+        { q: 'Függőleges sínpáron lecsúszó fémrúd áramkörében az R ellenállást a duplájára növeljük. Hogyan változik a rúd maximális (vég)sebessége?', ans: 'no', exp: 'A v<sub>max</sub> = m · g · R / (B<sup>2</sup> · l<sup>2</sup>) összefüggés miatt nagyobb R-nél kisebb a fékező áram, így nagyobb a végsebesség.' },
+        { q: 'Két közös tengelyű tekercs közül eltávolítjuk a vasmagot (az áramváltozás üteme változatlan). Hogyan változik a kölcsönös indukcióval keletkező feszültség?', ans: 'csokken', exp: 'A vasmag eltávolításával μ<sub>r</sub> és így L<sub>em,tek</sub> jelentősen csökken.' },
+        { q: 'Egy zárt alumíniumkarika helyett felvágott (nyitott) karika felé közelítünk rúdmágnessel. Hogyan változik a karikában indukálódó feszültség?', ans: 'nem', exp: 'A feszültség (az indukált elektromos mező) a nyitott karikában is ugyanúgy létrejön, csak körbefolyó áram nem alakul ki.' },
+        { q: 'Egy rézcsőbe erősebb (nagyobb B-jű) mágnest ejtünk azonos tömeg mellett. Hogyan változik a mágnes esési ideje?', ans: 'no', exp: 'Az erősebb mágnes nagyobb örvényáramokat és nagyobb Lenz-féle fékezőerőt kelt, ezért lassabban esik le, az esési idő nő.' },
+        { q: 'Egy egyenes tekercs menetszámát megduplázzuk, miközben hossza, keresztmetszete és vasmagja változatlan marad. Hogyan változik az induktivitása?', ans: 'no', exp: 'L = μ<sub>r</sub> · μ<sub>0</sub> · N<sup>2</sup> · A / l, így a menetszám duplázásával az induktivitás a négyszeresére nő.' },
+        { q: 'Egy tekercsben folyó áramerősséget a kétszeresére növeljük (L állandó). Hogyan változik a tárolt mágneses energia?', ans: 'no', exp: 'E<sub>mágn</sub> = ½ · L · I<sup>2</sup>, így az energia a négyszeresére nő.' },
+        { q: 'Homogén mágneses térben egy zárt fémgyűrűt elfordítás nélkül, a téren belül maradva eltolunk. Hogyan változik a gyűrű mágneses fluxusa?', ans: 'nem', exp: 'Sem B, sem A, sem a bezárt szög nem változik, így a fluxus változatlan marad.' },
+        { q: 'Egy vasmagos tekercsben állandó nagyságú egyenáram folyik. Hogyan változik a tekercsben az önindukciós feszültség, ha az áramerősség állandó marad?', ans: 'nem', exp: 'Állandó egyenáramnál ΔI = 0, így az önindukciós feszültség mindvégig zérus marad (nem változik).' }
+      ];
+
+      function calcDrillScore() {
+        let s = 0;
+        for (let i = 0; i < drillData.length; i++) if (state.drillAnswers[i] === drillData[i].ans) s++;
+        return s;
+      }
+
+      function renderDrill() {
+        const idx = state.drillCurrent, item = drillData[idx], chosen = state.drillAnswers[idx];
+        document.getElementById('drillProgressText').textContent = (idx + 1) + ' / 10';
+        document.getElementById('drillScoreText').textContent = 'Pont: ' + calcDrillScore() + ' / 10';
+        const opts = [{ k: 'no', l: '↑ Nő' }, { k: 'csokken', l: '↓ Csökken' }, { k: 'nem', l: '= Nem változik' }];
+        const btns = opts.map(function (o) {
+          let cls = 'opt-btn';
+          if (chosen) {
+            if (o.k === item.ans) cls += ' correct';
+            else if (o.k === chosen) cls += ' wrong';
+          }
+          return '<button type="button" class="' + cls + '" style="justify-content:center;" ' + (chosen ? 'disabled' : '') + ' onclick="answerDrill(' + idx + ',\'' + o.k + '\')">' + o.l + '</button>';
+        }).join('');
+        const fb = chosen ? '<div class="feedback-box ' + (chosen === item.ans ? 'ok' : 'err') + '"><strong>' + (chosen === item.ans ? '✓ Helyes!' : '✕ Nem egészen!') + '</strong> ' + item.exp + '</div>' : '';
+        document.getElementById('drillCardArea').innerHTML =
+          '<p style="font-size:1.05rem;font-weight:700;">' + (idx + 1) + '. ' + item.q + '</p>' +
+          '<div class="grid-3">' + btns + '</div>' + fb +
+          '<div style="display:flex;justify-content:space-between;padding-top:0.5rem;">' +
+            '<button type="button" class="btn btn-sm" ' + (idx === 0 ? 'disabled' : '') + ' onclick="moveDrill(-1)">← Előző</button>' +
+            '<button type="button" class="btn btn-primary btn-sm" ' + (idx === 9 ? 'disabled' : '') + ' onclick="moveDrill(1)">Következő →</button>' +
+          '</div>';
+      }
+
+      window.answerDrill = function (idx, k) {
+        state.drillAnswers[idx] = k;
+        if (Object.keys(state.drillAnswers).length === 10) window.markModuleDone(5);
+        saveState(); renderDrill();
+      };
+      window.moveDrill = function (d) {
+        state.drillCurrent = Math.max(0, Math.min(9, state.drillCurrent + d));
+        saveState(); renderDrill();
+      };
+      window.restartDrill = function () {
+        state.drillAnswers = {}; state.drillCurrent = 0; saveState(); renderDrill();
+      };
+
+      const svgQ4 = '<div style="max-width:190px;margin:0.5rem 0;padding:0.5rem;border:1px solid var(--border);border-radius:0.7rem;"><svg viewBox="0 0 180 110" style="width:100%;height:auto;"><line x1="20" y1="12" x2="160" y2="12" stroke="currentColor" stroke-width="2"/><line x1="90" y1="12" x2="55" y2="62" stroke="#38bdf8" stroke-width="2"/><rect x="42" y="58" width="26" height="22" rx="4" fill="#94a3b8"/><ellipse cx="100" cy="94" rx="45" ry="10" fill="#64748b" stroke="currentColor"/></svg></div>';
+      const svgQ9 = '<div class="grid-3" style="max-width:420px;margin:0.5rem 0;">' +
+        '<div class="subcard" style="text-align:center;"><div style="font-size:0.75rem;font-weight:700;">I.</div><svg viewBox="0 0 100 55" style="width:100%;height:48px;"><line x1="5" y1="32" x2="95" y2="32" stroke="currentColor" stroke-opacity="0.4"/><path d="M8 32 Q25 5 42 32 Q65 2 88 32" fill="none" stroke="#38bdf8" stroke-width="2.5"/></svg></div>' +
+        '<div class="subcard" style="text-align:center;"><div style="font-size:0.75rem;font-weight:700;">II.</div><svg viewBox="0 0 100 55" style="width:100%;height:48px;"><line x1="5" y1="28" x2="95" y2="28" stroke="currentColor" stroke-opacity="0.4"/><path d="M8 28 Q26 6 44 28 Q66 54 88 28" fill="none" stroke="#38bdf8" stroke-width="2.5"/></svg></div>' +
+        '<div class="subcard" style="text-align:center;"><div style="font-size:0.75rem;font-weight:700;">III.</div><svg viewBox="0 0 100 55" style="width:100%;height:48px;"><line x1="5" y1="36" x2="95" y2="36" stroke="currentColor" stroke-opacity="0.4"/><path d="M12 36 Q35 8 50 12 Q65 8 88 36" fill="none" stroke="#38bdf8" stroke-width="2.5"/></svg></div></div>';
+      const svgQ10 = '<div style="max-width:220px;margin:0.5rem 0;padding:0.5rem;border:1px solid var(--border);border-radius:0.7rem;"><svg viewBox="0 0 180 70" style="width:100%;height:auto;"><rect x="8" y="8" width="90" height="54" rx="6" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-dasharray="4 3"/><text x="20" y="26" fill="#38bdf8" font-size="11" font-weight="bold">× × ×</text><text x="20" y="48" fill="#38bdf8" font-size="11" font-weight="bold">× × ×</text><rect x="30" y="18" width="44" height="32" fill="none" stroke="#f59e0b" stroke-width="2.5"/><line x1="74" y1="34" x2="140" y2="34" stroke="#f59e0b" stroke-width="2"/><circle cx="152" cy="34" r="12" fill="none" stroke="#10b981" stroke-width="2"/><text x="152" y="38" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">A</text></svg></div>';
+
+      const quizData = [
+        { q: 'Amikor a tekercsből kihúzzuk a rúdmágnes pirosra festett pólusát, a feszültségmérő mutatója balra térül ki. Mit csinál a mutató, ha a tekercs másik oldalához a kékre festett pólust közelítjük?', opts: ['A mutató jobbra térül ki.', 'A mutató balra térül ki.', 'A mutató nem térül ki.', 'A leírás alapján nem lehet eldönteni.'], ans: 0, exp: 'A túloldalhoz a másik pólust közelítve az eredetivel azonos irányú B-vonalak száma nő (korábban csökkent), így a feszültség ellentétes előjelű: a mutató jobbra térül ki.' },
+        { q: 'Két egyforma áramhurokban 200 mT és 300 mT a mágneses indukció. Mindkettőben ugyanannyi idő alatt a felére csökkentjük B-t. Melyikben mérünk nagyobb feszültséget?', opts: ['Az első hurokban.', 'A második hurokban.', 'Mindkettőben azonos nagyságút.'], ans: 1, exp: 'A második hurokban ΔB<sub>2</sub> = 150 mT > ΔB<sub>1</sub> = 100 mT, ezért nagyobb a feszültség.' },
+        { q: 'Folyhat-e áram egy húszforintosban, ha lapjára merőleges, változó nagyságú mágneses térbe helyezzük?', opts: ['Igen, örvényáramok keletkeznek.', 'Nem, mert nincs benne ferromágneses anyag.', 'Nem, a Faraday-kalitka hatása miatt.'], ans: 0, exp: 'A pénzérme vezető fém, ezért a változó mágneses tér örvényáramokat indukál benne.' },
+        { q: 'Egy madzagra akasztott nehezék egy asztalra rögzített korong fölött leng, és hamar lecsillapodik. Az egyik erős mágnes, a másik rézből készült. Melyik tárgy végzi a lengést?' + svgQ4, opts: ['Az erős mágnes.', 'A réztárgy.', 'Mindegy.'], ans: 2, exp: 'Csak az egymáshoz viszonyított relatív mozgás számít, így mindkét esetben örvényáramok fékezik a lengést.' },
+        { q: 'Hosszú, függőleges rézcsőbe apró mágneshengert ejtünk. Milyen irányú áram keletkezik a mágnes felett a mágnes alatti áramirányhoz képest?', opts: ['Azonos irányú.', 'Ellentétes irányú.', 'Nem lehet eldönteni a pólusok ismerete nélkül.'], ans: 1, exp: 'A mágnes alatti csőszakasz taszítja, a felette lévő vonzza a mágnest, ehhez ellentétes irányú áramok kellenek.' },
+        { q: 'Keletkezik-e egy fém karikagyűrűben indukált áram, ha homogén mágneses mezőben mozgatjuk?', opts: ['Igen, ha síkja mindvégig merőleges B-re.', 'Igen, ha síkja mindvégig párhuzamos B-vel.', 'Igen, de csak akkor, ha a gyűrűt forgatjuk.'], ans: 2, exp: 'Homogén térben eltolással nem változik a fluxus, csak a gyűrű forgatásakor.' },
+        { q: 'Asztalra helyezett, ampermérővel összezárt egyenes tekercs felé mágnesrúddal közelítünk. Milyen kölcsönhatás alakul ki köztük?', opts: ['Vonzó kölcsönhatás.', 'Taszító kölcsönhatás.', 'Pólusismeret nélkül nem dönthető el.', 'Nem alakul ki kölcsönhatás.'], ans: 1, exp: 'Lenz törvénye szerint a zárt tekercs a felé közeledő mágnest mindig taszítja.' },
+        { q: 'Egy bejárati ajtó fémvasalata zárt hurkot képez, csukott állapotban a Föld mágneses erővonalai merőlegesek rá. Keletkezik-e indukált áram, ha kitárjuk az ajtót?', opts: ['Igen, de mérhetetlenül kicsi.', 'Nem, mert a Föld mágneses mezője állandó.', 'Nem, mert csak eltolással keletkezhet áram.'], ans: 0, exp: 'Az ajtó elfordulásakor változik a hurkon áthaladó mágneses fluxus, ami nagyon kicsi áramot indukál.' },
+        { q: '(Emelt érettségi, 2017) Permanens rúdmágnest ejtünk át egy üres tekercsen. Melyik grafikon mutatja helyesen az indukált áram erősségét és irányát?' + svgQ9, opts: ['I. grafikon', 'II. grafikon', 'III. grafikon'], ans: 1, exp: 'Belépéskor és kilépéskor ellentétes irányú áram indukálódik, és a gyorsulás miatt a második csúcs keskenyebb és magasabb (II.).' },
+        { q: '(Emelt érettségi, 2015) Hogyan távolíthatjuk el a homogén mágneses térből a vezetőkeretet úgy, hogy az árammérő egy pillanatra se térjen ki?' + svgQ10, opts: ['Hirtelen mozdulattal kihúzzuk.', 'Előbb 90°-kal elforgatjuk, majd kihúzzuk.', 'Bármilyen módszert alkalmazunk, az érzékeny műszer kitér.'], ans: 2, exp: 'A keretben kezdetben van mágneses fluxus, kint viszont nulla; a fluxusváltozás elkerülhetetlen.' }
+      ];
+
+      function calcQuizScore() {
+        let s = 0;
+        for (let i = 0; i < quizData.length; i++) if (state.quizAnswers[i] === quizData[i].ans) s++;
+        return s;
+      }
+
+      function renderQuiz() {
+        document.getElementById('quizScoreBadge').textContent = 'Eredmény: ' + calcQuizScore() + ' / 10';
+        const letters = ['A', 'B', 'C', 'D'];
+        document.getElementById('quizContainer').innerHTML = quizData.map(function (item, qi) {
+          const chosen = state.quizAnswers[qi], answered = chosen !== undefined;
+          const opts = item.opts.map(function (opt, oi) {
+            let cls = 'opt-btn';
+            if (answered) {
+              if (oi === item.ans) cls += ' correct';
+              else if (oi === chosen) cls += ' wrong';
+            }
+            return '<button type="button" class="' + cls + '" ' + (answered ? 'disabled' : '') + ' onclick="answerQuiz(' + qi + ',' + oi + ')"><strong>' + letters[oi] + ')</strong><span>' + opt + '</span></button>';
+          }).join('');
+          const fb = answered ? '<div class="feedback-box ' + (chosen === item.ans ? 'ok' : 'err') + '"><strong>' + (chosen === item.ans ? '✓ Helyes!' : '✕ Hibás!') + '</strong> ' + item.exp + '</div>' : '';
+          return '<div class="subcard"><div style="font-weight:700;margin-bottom:0.65rem;">' + (qi + 1) + '. ' + item.q + '</div><div class="grid-2">' + opts + '</div>' + fb + '</div>';
+        }).join('');
+      }
+
+      window.answerQuiz = function (qi, oi) {
+        state.quizAnswers[qi] = oi;
+        if (Object.keys(state.quizAnswers).length === 10) window.markModuleDone(5);
+        saveState(); renderQuiz();
+      };
+      window.restartQuiz = function () {
+        state.quizAnswers = {}; saveState(); renderQuiz();
+      };
+
+      /* =====================================================================
+         FŐ ANIMÁCIÓS CIKLUS ÉS ESEMÉNYKEZELŐK
+      ===================================================================== */
+      function renderActiveCanvas() {
+        if (state.currentModule === 1) drawLab1();
+        else if (state.currentModule === 2) { drawLab2(); drawLab3(); }
+        else if (state.currentModule === 3) drawLab4();
+        else if (state.currentModule === 4) drawLab5();
+      }
+
+      let lastTime = performance.now();
+      function mainLoop(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        try {
+          if (state.currentModule === 1) { updateLab1(dt); drawLab1(); }
+          else if (state.currentModule === 2) { updateLab2(dt); drawLab2(); updateLab3(dt); drawLab3(); }
+          else if (state.currentModule === 3) { updateLab4(dt); drawLab4(); }
+          else if (state.currentModule === 4) { updateLab5(dt); drawLab5(); }
+        } catch (e) {}
+        requestAnimationFrame(mainLoop);
+      }
+
+      /* Mobil oldalsáv */
+      function openSidebar() {
+        document.getElementById('sidebar').classList.add('open');
+        document.getElementById('sidebarOverlay').classList.add('open');
+      }
+      function closeSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarOverlay').classList.remove('open');
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        initAllCanvases();
+
+        document.getElementById('mobileMenuBtn').addEventListener('click', openSidebar);
+        document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
+        document.getElementById('sidebarOverlay').addEventListener('click', closeSidebar);
+
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () { window.switchModule(Number(btn.getAttribute('data-nav'))); });
+        });
+
+        document.getElementById('themeToggleBtn').addEventListener('click', function () {
+          state.lightMode = !state.lightMode; saveState(); applyThemeAndFont();
+        });
+        document.getElementById('fontToggleBtn').addEventListener('click', function () {
+          state.largeFont = !state.largeFont; saveState(); applyThemeAndFont();
+        });
+
+        // Modálok
+        const fModal = document.getElementById('formulasModal');
+        document.getElementById('openFormulasBtn').addEventListener('click', function () { fModal.classList.add('open'); });
+        document.getElementById('closeFormulasBtn').addEventListener('click', function () { fModal.classList.remove('open'); });
+        fModal.addEventListener('click', function (e) { if (e.target === fModal) fModal.classList.remove('open'); });
+
+        const rModal = document.getElementById('resetModal');
+        document.getElementById('resetProgressBtn').addEventListener('click', function () { rModal.classList.add('open'); });
+        document.getElementById('cancelResetBtn').addEventListener('click', function () { rModal.classList.remove('open'); });
+        document.getElementById('cancelResetX').addEventListener('click', function () { rModal.classList.remove('open'); });
+        document.getElementById('confirmResetBtn').addEventListener('click', function () {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          state = makeDefaultState();
+          document.querySelectorAll('.goal-cb').forEach(function (cb) { cb.checked = false; });
+          rModal.classList.remove('open');
+          applyThemeAndFont(); renderDrill(); renderQuiz(); window.switchModule(0);
+        });
+
+        // Tanulási célok
+        document.querySelectorAll('.goal-cb').forEach(function (cb) {
+          cb.checked = !!state.goals[cb.getAttribute('data-goal')];
+          cb.addEventListener('change', function () {
+            state.goals[cb.getAttribute('data-goal')] = cb.checked; saveState();
+          });
+        });
+
+        // 1. Labor események (húzás + gombok)
+        const c1 = document.getElementById('canvasLab1');
+        function startDrag1(cx, cy) {
+          const p = getCanvasPoint(c1, cx, cy);
+          if (p.x >= lab1.magX - 15 && p.x <= lab1.magX + 125 && p.y >= 200 && p.y <= 295) {
+            lab1.dragging = true; lab1.auto = false;
+            document.getElementById('l1AutoBtn').textContent = '▶ Automatikus mozgatás: KI';
+            markLabDone(1);
+          }
+        }
+        function moveDrag1(cx) {
+          if (!lab1.dragging) return;
+          const p = getCanvasPoint(c1, cx, 0);
+          lab1.magX = Math.max(40, Math.min(255, p.x - 55));
+        }
+        c1.addEventListener('mousedown', function (e) { startDrag1(e.clientX, e.clientY); });
+        window.addEventListener('mousemove', function (e) { moveDrag1(e.clientX); });
+        window.addEventListener('mouseup', function () { lab1.dragging = false; });
+        c1.addEventListener('touchstart', function (e) { if (e.touches[0]) startDrag1(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        c1.addEventListener('touchmove', function (e) { if (e.touches[0]) moveDrag1(e.touches[0].clientX); }, { passive: true });
+        c1.addEventListener('touchend', function () { lab1.dragging = false; });
+
+        document.getElementById('l1AutoBtn').addEventListener('click', function () {
+          lab1.auto = !lab1.auto;
+          this.textContent = lab1.auto ? '⏸ Automatikus mozgatás: BE' : '▶ Automatikus mozgatás: KI';
+          markLabDone(1);
+        });
+        document.getElementById('l1FlipBtn').addEventListener('click', function () {
+          lab1.northRight = !lab1.northRight; markLabDone(1); drawLab1();
+        });
+        document.getElementById('l1N').addEventListener('input', function () { markLabDone(1); drawLab1(); });
+        document.getElementById('l1Spd').addEventListener('input', function () { markLabDone(1); });
+
+        // 2. Labor események
+        const c2 = document.getElementById('canvasLab2');
+        c2.addEventListener('mousedown', function (e) {
+          const p = getCanvasPoint(c2, e.clientX, e.clientY);
+          if (Math.abs(p.x - lab2.rodX) < 28) { lab2.dragging = true; markLabDone(2); }
+        });
+        window.addEventListener('mousemove', function (e) {
+          if (!lab2.dragging) return;
+          const p = getCanvasPoint(c2, e.clientX, 0);
+          const nx = Math.max(195, Math.min(645, p.x));
+          lab2.dir = nx >= lab2.rodX ? 1 : -1;
+          lab2.rodX = nx;
+        });
+        window.addEventListener('mouseup', function () { lab2.dragging = false; });
+
+        document.getElementById('l2PlayBtn').addEventListener('click', function () {
+          lab2.playing = !lab2.playing;
+          this.textContent = lab2.playing ? '⏸ Szünet' : '▶ Lejátszás';
+          markLabDone(2);
+        });
+        document.getElementById('l2DirBtn').addEventListener('click', function () {
+          lab2.dir *= -1;
+          this.textContent = lab2.dir > 0 ? '⇄ Irány: Jobbra (ΔΦ > 0)' : '⇄ Irány: Balra (ΔΦ < 0)';
+          markLabDone(2);
+        });
+        ['l2B', 'l2L', 'l2V', 'l2R'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', function () { markLabDone(2); drawLab2(); });
+        });
+
+        // 3. Labor események
+        document.getElementById('l3X').addEventListener('input', function () {
+          lab3.idx = Number(this.value); markLabDone(3); drawLab3();
+        });
+        document.getElementById('l3RecordBtn').addEventListener('click', function () {
+          const pt = lab3Points[lab3.idx];
+          lab3.recorded[lab3.idx] = lab3.hasCore ? pt.u : +(pt.u * 0.14).toFixed(2);
+          renderLab3Table(); markLabDone(3); drawLab3();
+        });
+        document.getElementById('l3AllBtn').addEventListener('click', function () {
+          lab3Points.forEach(function (pt, i) { lab3.recorded[i] = lab3.hasCore ? pt.u : +(pt.u * 0.14).toFixed(2); });
+          renderLab3Table(); markLabDone(3); drawLab3();
+        });
+        document.getElementById('l3CoreBtn').addEventListener('click', function () {
+          lab3.hasCore = !lab3.hasCore;
+          this.textContent = lab3.hasCore ? '🧲 Vasmag: BENT' : '🧲 Vasmag: KI';
+          markLabDone(3); drawLab3();
+        });
+        document.getElementById('l3ClearBtn').addEventListener('click', function () {
+          lab3.recorded = {}; renderLab3Table(); drawLab3();
+        });
+
+        // 4. Labor események
+        document.getElementById('l4ModeTubeBtn').addEventListener('click', function () {
+          lab4.mode = 'tube';
+          document.getElementById('l4TubeControls').classList.remove('hidden');
+          document.getElementById('l4PendControls').classList.add('hidden');
+          this.className = 'btn btn-primary btn-sm';
+          document.getElementById('l4ModePendBtn').className = 'btn btn-sm';
+          markLabDone(4); drawLab4();
+        });
+        document.getElementById('l4ModePendBtn').addEventListener('click', function () {
+          lab4.mode = 'pend';
+          document.getElementById('l4PendControls').classList.remove('hidden');
+          document.getElementById('l4TubeControls').classList.add('hidden');
+          this.className = 'btn btn-primary btn-sm';
+          document.getElementById('l4ModeTubeBtn').className = 'btn btn-sm';
+          lab4.ang = 0.78; lab4.angVel = 0; lab4.heatPct = 0;
+          markLabDone(4); drawLab4();
+        });
+        document.getElementById('l4DropBtn').addEventListener('click', function () {
+          lab4.yPl = 0; lab4.vPl = 0; lab4.tPl = 0; lab4.yCu = 0; lab4.tCu = 0; lab4.dropping = true;
+          markLabDone(4);
+        });
+        document.getElementById('l4B').addEventListener('input', function () {
+          document.getElementById('l4BVal').textContent = parseFloat(this.value).toFixed(1).replace('.', ',') + ' T';
+          markLabDone(4);
+        });
+        document.getElementById('l4SolidBtn').addEventListener('click', function () {
+          lab4.pendSolid = true; this.className = 'btn btn-primary btn-sm';
+          document.getElementById('l4SlitBtn').className = 'btn btn-sm'; markLabDone(4);
+        });
+        document.getElementById('l4SlitBtn').addEventListener('click', function () {
+          lab4.pendSolid = false; this.className = 'btn btn-primary btn-sm';
+          document.getElementById('l4SolidBtn').className = 'btn btn-sm'; markLabDone(4);
+        });
+        document.getElementById('l4MagToggleBtn').addEventListener('click', function () {
+          lab4.magOn = !lab4.magOn;
+          this.textContent = lab4.magOn ? '🧲 Mágnes: BE' : '🧲 Mágnes: KI';
+          markLabDone(4);
+        });
+        document.getElementById('l4SwingBtn').addEventListener('click', function () {
+          lab4.ang = 0.78; lab4.angVel = 0; lab4.heatPct = 0; markLabDone(4);
+        });
+
+        // 5. Labor események
+        document.getElementById('l5OnBtn').addEventListener('click', function () { lab5.on = true; markLabDone(5); });
+        document.getElementById('l5OffBtn').addEventListener('click', function () { lab5.on = false; markLabDone(5); });
+        document.getElementById('l5ClearBtn').addEventListener('click', function () {
+          lab5.tMs = 0; lab5.history = [{ t: 0, i: lab5.curI, on: lab5.on }];
+        });
+        ['l5L', 'l5R', 'l5U'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', function () { markLabDone(5); });
+        });
+
+        renderLab3Table();
+        renderDrill();
+        renderQuiz();
+        applyThemeAndFont();
+        window.switchModule(state.currentModule || 0);
+        requestAnimationFrame(mainLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
